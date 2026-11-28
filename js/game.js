@@ -145,6 +145,7 @@ STB.Game = class {
   resume() { this.state = 'play'; document.getElementById('pause').classList.add('hidden'); this.audio && this.audio.start(); }
 
   update(dt, inp) {
+    this._dt = dt;
     if (inp.pauseP) return this.pause();
     if (inp.mapP) this.bigMap = !this.bigMap;
     if (inp.radioP && this.audio) this.audio.nextChannel(this);
@@ -524,8 +525,8 @@ STB.Game = class {
     // hjem: gem og hvil
     const home = this.places.home, p = this.player, inp = this.input.state;
     if (home && this.worldName === 'hillerod' && p.mode === 'foot' && STB.dist(p.x, p.y, home.x, home.y) < 3) {
-      this.prompt = this.wanted > 0 ? 'Ryst politiet af først!' : 'E: Gem spillet hos Lea';
-      if (inp.interactP && this.wanted === 0) { this.player.hp = 100; this.save(); }
+      this.prompt = this.wanted > 0 ? 'Ryst politiet af først!' : this.env.night > .5 ? 'E: Sov til i morgen og gem' : 'E: Gem spillet hos Lea';
+      if (inp.interactP && this.wanted === 0) { this.player.hp = 100; if (this.env.night > .5) { this.day += this.clock > 12 ? 1 : 0; this.clock = 7.5; this.updateEnv(0); this.bigFlash = { text: 'GODMORGEN, LEA', col: '#ffe14d', t: 3, T: 3, sub: 'Dag ' + this.day + ' i Hillerød' }; } this.save(); }
     }
     // S-toget
     const plat = this.places.platform;
