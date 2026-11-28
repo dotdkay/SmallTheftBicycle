@@ -151,7 +151,7 @@ STB.Renderer = class {
         g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(a1[0], a1[1]); g.closePath();
         g.fillStyle = STB.shade(b.wall, k); g.fill();
         // vinduer
-        if (f.L > 1.8 && eave > 2.3) {
+        if (f.L > 1.8 && eave > 2.3 && STB.settings.quality !== 'lav') {
           const floors = Math.max(1, Math.floor(eave / 3)), n = Math.max(1, Math.floor(f.L / 2.4));
           for (let fl = 0; fl < floors; fl++) {
             const h0 = fl * 3 + .9, h1 = Math.min(eave - .3, fl * 3 + 2.1);

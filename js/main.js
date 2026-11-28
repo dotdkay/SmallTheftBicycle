@@ -7,12 +7,15 @@
     const G = window.game = new STB.Game();
     G.worlds.hillerod = new STB.World('hillerod');
     console.log('Hillerød bygget på', Math.round(performance.now() - t0), 'ms');
+    G.ui = new STB.UI(G);
     $('loading').classList.add('hidden');
     if (G.hasSave()) $('btnContinue').classList.remove('hidden');
     $('btnContinue').onclick = () => G.loadGame();
     $('btnNew').onclick = () => { if (!G.hasSave() || confirm('Starte forfra? Det gemte spil bliver overskrevet.')) G.newGame(); };
     $('btnHelp').onclick = () => $('help').classList.toggle('hidden');
     $('btnResume').onclick = () => G.resume();
+    $('btnSettings').onclick = () => G.ui.toggle('settings');
+    $('btnSettings2').onclick = () => G.ui.toggle('settings');
     $('btnSave').onclick = () => { if (!G.save()) alert('Du kan ikke gemme, mens politiet er efter dig.'); G.resume(); };
     $('btnQuit').onclick = () => { G.save(true); location.reload(); };
     // Testparametre: ?start&klok=22&regn&sted=slot&cykel
@@ -29,6 +32,8 @@
       if (q.has('vaaben')) { G.weapons.push('pistol', 'smg', 'molotov', 'bat', 'cutter'); G.ammo = { pistol: 50, smg: 200, molotov: 5 }; }
       if (q.get('mission')) G.missionIdx = +q.get('mission');
       if (q.has('tog')) { G.money += 24; G.takeTrain(); }
+      if (q.has('indst')) G.ui.toggle('settings');
+      if (q.get('kon')) { G.ui.toggle('console'); q.get('kon').split(';').forEach(c => G.ui.run(c)); }
       G.updateEnv(0);
       // ?sim=10&hold=throttle,steer  kører spillet frem N sekunder (til test)
       if (q.get('sim')) {
@@ -40,7 +45,6 @@
         console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length);
       }
     }
-    addEventListener('keydown', e => { if (e.code === 'F3') { G.showFps = !G.showFps; e.preventDefault(); } });
     if (q.has('bench') && G.player) {
       const t0 = performance.now(), n = 40;
       for (let i = 0; i < n; i++) { G.update(1 / 30, { mx: 0, my: 0, steer: .3, throttle: 1, brake: 0 }); G.renderer.draw(G); }

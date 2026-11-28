@@ -93,7 +93,7 @@ STB.HUD = class {
       const a = Math.min(1, G.flash.t);
       g.globalAlpha = a; this.text(g, G.flash.text, W / 2, H * .3, 9 * u, G.flash.col || '#ffe14d', 'center'); if (G.flash.sub) this.text(g, G.flash.sub, W / 2, H * .3 + 14 * u, 5 * u, '#fff', 'center'); g.globalAlpha = 1;
     }
-    if (G.showFps) this.text(g, Math.round(G.fps || 0) + ' FPS  ' + (G.renderMs || 0).toFixed(1) + ' ms', W / 2, 21 * u, 3 * u, '#9fe0a0', 'center');
+    if (STB.settings.fps) this.text(g, Math.round(G.fps || 0) + ' FPS  ' + (G.renderMs || 0).toFixed(1) + ' ms', W / 2, 21 * u, 3 * u, '#9fe0a0', 'center');
     if (G.bigMap) this.bigMap(g, u);
   }
 

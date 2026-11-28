@@ -38,7 +38,7 @@ STB.Audio = class {
   update(G, dt) {
     if (!this.ctx) return;
     const c = this.ctx, onBike = G.player.mode === 'bike' && this.radioOn && this.channel < STB.RADIO.length;
-    this.music.gain.setTargetAtTime(onBike ? .32 : 0, c.currentTime, .4);
+    this.music.gain.setTargetAtTime(onBike ? .64 * STB.settings.music : 0, c.currentTime, .4); this.sfx.gain.value = STB.settings.sfx;
     this.rainGain.gain.setTargetAtTime(G.env.rain * .06, c.currentTime, .5);
     if (!onBike && this.music.gain.value < .01) return;
     const ch = STB.RADIO[Math.min(this.channel, STB.RADIO.length - 1)], spb = 60 / ch.bpm / 4;

@@ -114,7 +114,15 @@ STB.Game = class {
     const inp = this.input.poll();
     if (this.state === 'menu') this.menuInput(inp);
     else if (this.state === 'pause') this.pauseInput(inp);
-    else if (this.state === 'play') { this.time += dt; this.update(dt, inp); }
+    else if (this.state === 'play' && !(this.ui && this.ui.open)) {
+      // tempo: kør spillet hurtigere i små skridt, så fysikken er stabil
+      let rest = dt * STB.settings.tempo, first = true;
+      while (rest > 1e-4) {
+        const step = Math.min(rest, 1 / 30); rest -= step; this.time += step;
+        this.update(step, first ? inp : Object.assign({}, inp, { interactP: false, attackP: false, weaponP: false, pauseP: false, mapP: false, radioP: false }));
+        first = false; if (this.state !== 'play') break;
+      }
+    }
     if (this.player && this.state !== 'menu') {
       const r0 = performance.now(); this.renderer.draw(this); this.renderMs = (this.renderMs || 0) * .9 + (performance.now() - r0) * .1; this.firstFrame = false;
       this.hud.draw(this.renderer.sctx);
@@ -226,6 +234,7 @@ STB.Game = class {
         ped.splashed = true; ped.scare(this, STB.pick(['Øv! Jeg er gennemblødt!', 'Mine nye sko!', 'Din klovn!']));
       }
     }
+    if (STB.settings.god) p.hp = 100;
     if (p.hp <= 0) this.wasted();
   }
   fencePrice(b) { return Math.round(b.value * (this.worldName === 'allerod' ? 2 : 1)); }

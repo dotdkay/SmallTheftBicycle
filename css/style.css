@@ -20,3 +20,15 @@ button:hover, button:focus-visible { background: var(--pink); color: #000; outli
 .help table { margin: 0 auto 16px; border-collapse: collapse; font-size: 13px; text-align: left; }
 .help th, .help td { padding: 4px 10px; border-bottom: 1px solid #333; }
 .help th { color: var(--yellow); font-weight: 600; }
+#settings { z-index: 20; }
+.settings { text-align: left; }
+.settings h2 { text-align: center; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid #2a2d38; font-size: 15px; }
+.row b { color: var(--yellow); margin-left: 6px; }
+.row input[type=range] { width: 200px; accent-color: var(--pink); }
+.row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--pink); }
+.row select { background: #2a1c30; color: var(--text); border: 2px solid #000; padding: 6px; font: inherit; }
+.settings .hint { text-align: center; margin: 14px 0; }
+#console { position: fixed; left: 0; right: 0; top: 0; z-index: 30; background: rgba(8, 10, 16, .92); border-bottom: 3px solid var(--pink); font: 15px/1.5 Consolas, monospace; color: #cfe; }
+#conLog { max-height: 34vh; overflow-y: auto; padding: 10px 14px; white-space: pre-wrap; }
+#conIn { width: 100%; background: #000; color: #fff; border: 0; border-top: 1px solid #333; padding: 10px 14px; font: inherit; outline: none; }
