@@ -79,8 +79,16 @@ STB.Game = class {
   }
   findPlaces() {
     const w = this.world, at = (lat, lon, r = .8) => { const [x, y] = w.ll(lat, lon); const n = w.nearestNode(w.pedGraph, x, y, 150); const [fx, fy] = w.freeSpot(n ? n.x : x, n ? n.y : y, r); return { x: fx, y: fy }; };
+    // Leas hjem: et neutralt sted midt i Kongens Vænge-kvarteret (en sti, ikke en bestemt adresse)
+    const neutral = (lat, lon) => {
+      const [x, y] = w.ll(lat, lon), cand = w.pedGraph.grid.query(x - 160, y - 160, x + 160, y + 160)
+        .filter(n => n.adj.length && n.adj.every(e => !e.r.st.car));
+      cand.sort((a, b) => STB.dist(a.x, a.y, x, y) - STB.dist(b.x, b.y, x, y));
+      const n = cand[0]; if (!n) return at(lat, lon);
+      const [fx, fy] = w.freeSpot(n.x, n.y, .8); return { x: fx, y: fy };
+    };
     if (this.worldName === 'hillerod') return {
-      home: at(55.9378625, 12.3530914), station: at(55.9271, 12.3104), fence: at(55.92655, 12.3125),
+      home: neutral(55.9366831, 12.3485300), station: at(55.9271, 12.3104), fence: at(55.92655, 12.3125),
       slot: at(55.9338, 12.3015), arkaden: at(55.92935, 12.29935), hospital: at(55.9303, 12.3325), platform: at(55.9268479, 12.3111242),
       shady: at(55.9259, 12.3140), frisor: at(55.9288, 12.2992), smed: at(55.9305, 12.3022),
     };
@@ -90,7 +98,7 @@ STB.Game = class {
     if (this.worldName === 'hillerod') return [
       { name: 'Frederiksborg Slot', ...this.world.ll(55.9350553, 12.3017448) }, { name: 'Slotssøen', ...this.world.ll(55.9322, 12.3040) },
       { name: 'Station', ...this.world.ll(55.9268479, 12.3111242) }, { name: 'Gågaden', ...this.world.ll(55.9300, 12.3005) },
-      { name: 'Kongens Vænge', ...this.world.ll(55.9378625, 12.3530914) },
+      { name: 'Kongens Vænge', ...this.world.ll(55.9366831, 12.3485300) },
     ].map(o => ({ name: o.name, x: o[0], y: o[1] }));
     return [{ name: 'Allerød Station', ...this.world.ll(55.8710875, 12.3569533) }].map(o => ({ name: o.name, x: o[0], y: o[1] }));
   }
