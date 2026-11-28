@@ -34,6 +34,7 @@
       if (q.has('tog')) { G.money += 24; G.takeTrain(); }
       if (q.has('indst')) G.ui.toggle('settings');
       if (q.has('pause')) G.pause();
+      if (q.has('cyklist')) { for (let i = 0; i < 90; i++) G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); const c = G.cyclists[0]; if (c) { G.player.x = c.x + 1; G.player.y = c.y; G.cyclistInteract({ interactP: true }); console.log('CYKLIST hevet af:', G.player.mode, 'wanted', G.wanted, 'cyklister', G.cyclists.length); } }
       if (q.has('telefon')) { for (let i = 0; i < 150; i++) G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); G.ui.toggle('phone'); if (q.get('telefon') === 'journal') G.ui.switchTab(); }
       if (q.has('slag')) { const p = G.player, pd = G.peds[0]; pd.state = 'walk'; pd.x = p.x + 1; pd.y = p.y; p.ang = 0; G.attack(); for (let i = 0; i < 4; i++) G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); }
       // ?fpstest: Lea kører selv rundt i 8 sek. i realtid, og billedraten logges
@@ -60,7 +61,7 @@
         }
         console.log('TRAFIK biler oven i hinanden:', overlaps, 'af', checks, 'tjek', JSON.stringify(G._ov || {}));
         if (G.sms) console.log('SMS:', G.sms.text);
-        console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length);
+        console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length, 'cyklister', (G.cyclists || []).length);
       }
     }
     if (q.has('bench') && G.player) {

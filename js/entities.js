@@ -175,6 +175,7 @@
       const pf = ahead(G.player.x, G.player.y, 1.8, reach); if (pf) gap = Math.min(gap, pf);
       for (const c of G.cars) if (c !== this) { const f = ahead(c.x, c.y, 1.7, reach); if (f) gap = Math.min(gap, f); }
       for (const p of G.peds) if (p.state !== 'down') { const f = ahead(p.x, p.y, 1.3, reach); if (f) gap = Math.min(gap, f); }
+      for (const c of G.cyclists || []) { const f = ahead(c.x, c.y, 1.4, reach); if (f) gap = Math.min(gap, f); }
       if (gap < 1e9) target = Math.min(target, Math.max(0, (gap - 5.5) * 1.6));
       this.v += STB.clamp(target - this.v, -28 * dt, 10 * dt);
       if (pf && pf < 7 && this.v < .5) {

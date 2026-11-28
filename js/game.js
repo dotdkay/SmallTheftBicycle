@@ -102,9 +102,9 @@ STB.Game = class {
       downImg: lea.personDown(STB.LEA),
     };
     Object.assign(this.player, { x: fx, y: fy, ang: 0, mode: 'foot', bike: null, vx: 0, vy: 0, anim: 0, hp: this.player.hp || 100, attackT: 0, stun: 0 });
-    this.fx = []; this.cops = []; this.bullets = []; this.flashes = []; this.sparks = []; this.molotovs = []; this.fires = []; this.arrestT = 0;
+    this.fx = []; this.cyclists = []; this.cops = []; this.bullets = []; this.flashes = []; this.sparks = []; this.molotovs = []; this.fires = []; this.arrestT = 0;
     this.cam = { x: fx, y: fy };
-    this.spawn(true);
+    this.spawn(true); this.spawnCyclists(true);
   }
 
   // ---------- Løkke ----------
@@ -151,10 +151,11 @@ STB.Game = class {
     this.updateEnv(dt);
     this.updatePlayer(dt, inp);
     for (const p of this.peds) p.update(dt, this);
+    this.updateCyclists(dt);
     for (const c of this.cars) c.update(dt, this);
     this.collisions(dt);
     this.updateCombat(dt);
-    this.spawnT -= dt; if (this.spawnT <= 0) { this.spawn(false); this.spawnPolice(); this.spawnT = .5; }
+    this.spawnT -= dt; if (this.spawnT <= 0) { this.spawn(false); this.spawnPolice(); this.spawnCyclists(false); this.spawnT = .5; }
     this.updateWanted(dt);
     this.updateMission(dt);
     // kamera med lidt fremsyn i kørselsretningen
@@ -293,6 +294,7 @@ STB.Game = class {
     return best;
   }
   footInteract(dt, inp) {
+    if (this.cyclistInteract(inp)) return;
     const p = this.player, b = this.nearestBike(1.8);
     if (!b) { p.lockT = 0; return; }
     if (b.locked) {
@@ -313,7 +315,7 @@ STB.Game = class {
   }
   mount(b) {
     const p = this.player;
-    if (!b.stolen && !b.mine) { b.stolen = true; this.stats.stolen++; b.persistent = true; }
+    if (!b.stolen && !b.mine) { b.stolen = true; this.stats.stolen++; b.persistent = true; if (!b.fromCyclist && this.maybeOwner) this.maybeOwner(b); }
     b.rider = 'player'; p.bike = b; p.mode = 'bike'; p.x = b.x; p.y = b.y; p.ang = b.ang; p.vx = 0; p.vy = 0;
     if (b.spot) { b.spot.bike = null; b.spot.taken = true; b.spot = null; }
     this.audio && this.audio.bell();
@@ -627,6 +629,7 @@ STB.Game = class {
     }
     for (const b of this.bikes) if (!b.rider) b.draw(r);
     for (const p of this.peds) p.draw(r);
+    for (const c of this.cyclists || []) c.draw(r);
     for (const c of this.cars) c.draw(r);
     this.drawCombat(r);
     // Lea selv tegnes i fuld opløsning til sidst (drawPlayerSmooth), så hun ikke hopper pixelvis
