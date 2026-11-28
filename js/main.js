@@ -64,11 +64,11 @@
         if (q.get('autotest') === 'side') {
           G.missionIdx = 999; G.mission = null; G.queueMission(1e9);
           for (const def of STB.SIDEJOBS) {
-            const at = G.places[def.where]; tp(at.x + (def.where === 'fence' ? 3 : 0), at.y + (def.where === 'fence' ? 3 : 0));
+            const at = G.places[def.where]; if (!at) { console.log('AUTOTEST sidejob', def.name, 'findes ikke her'); continue; } tp(at.x + (def.where === 'fence' ? 3 : 0), at.y + (def.where === 'fence' ? 3 : 0));
             run(.1, Object.assign({}, none, { interactP: true }));
             G.input.state = Object.assign({}, none, { interactP: true }); G.updateMission(1 / 30);
             const started = !!G.side; let k = 0, money = G.money;
-            while (G.side && k++ < 80) step();
+            while (G.side && k++ < 300) step();
             console.log('AUTOTEST sidejob', def.name, started ? (G.side ? 'IKKE KLARET' : 'slut') : 'STARTEDE IKKE', '| tjent', G.money - money);
           }
         }

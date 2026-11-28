@@ -25,10 +25,13 @@
       pl.library = byName(w, /^Hillerød Bibliotek$/) || pl.arkaden;
       pl.kiosk = { x: pl.station.x + 6, y: pl.station.y + 3 };
       pl.race = byName(w, /^Posen$/) || byName(w, /^Kulturhaven$/) || pl.arkaden;
+      pl.pant = pl.slot;
     } else {
       pl.library = byName(w, /Allerød Bibliotek/) || pl.station;
       pl.kiosk = { x: pl.station.x - 6, y: pl.station.y + 3 };
       pl.race = byName(w, /Lillerød Kirke/) || pl.hideout;
+      pl.pant = byName(w, /Mungo Park/) || byName(w, /Bibliotek/) || pl.hideout;
+      pl.police = snap(w, pl.station.x + 15, pl.station.y - 10);
     }
     for (const k of ['kiosk']) pl[k] = snap(w, pl[k].x, pl[k].y);
     return pl;
@@ -413,4 +416,76 @@
       g.fillRect(Math.round(tx) + 1, Math.round(ty) - 1, 6, 4);
     }
   };
+})();
+
+// ---------- Flere sidejob ----------
+(function () {
+  const G = STB.Game.prototype, near = (G, o, r) => o && STB.dist(G.player.x, G.player.y, o.x, o.y) < r;
+  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const FARES = ['Kør bare stærkt, jeg skal nå en date!', 'Er det her en stjålen cykel?', 'Min mormor cykler hurtigere.', 'Uh, pas på bilen!', 'Skal vi ikke tage S-toget?', 'Jeg giver drikkepenge, hvis jeg overlever.'];
+  STB.SIDEJOBS.push(
+    {
+      id: 'pant', name: 'Pantjagt', col: '#9fe0a0', where: 'pant',
+      desc: 'Saml tomme flasker til pant, før tiden løber ud',
+      start(G, s) {
+        const w = G.world, nodes = w.pedGraph.nodes.filter(n => n.adj.length && STB.dist(n.x, n.y, G.player.x, G.player.y) < 160 && STB.dist(n.x, n.y, G.player.x, G.player.y) > 15);
+        s.pts = []; for (let i = 0; i < 12 && nodes.length; i++) { const n = STB.pick(nodes), [x, y] = w.freeSpot(n.x + (Math.random() - .5) * 4, n.y + (Math.random() - .5) * 4, .3); s.pts.push({ x, y, col: '#9fe0a0' }); }
+        s.got = 0; s.t = 0;
+      },
+      update(G, s) {
+        for (const p of s.pts) if (!p.taken && near(G, p, 2)) { p.taken = true; s.got++; G.money += 3; G.fx.push({ type: 'pow', x: p.x, y: p.y, t: .5, text: '+3 KR PANT' }); G.audio && G.audio.pickup(); }
+        const left = s.pts.filter(p => !p.taken);
+        G.missionPoints = left;
+        if (!left.length) { const bonus = 300 + Math.round((90 - s.t) * 5); G.money += bonus; G.showFlash('ALLE FLASKER!', `Bonus +${STB.fmtKr(bonus)}`, '#9fe0a0'); return 'done'; }
+        if (s.t > 90) return { fail: `Tiden løb ud. ${s.got} flasker samlet.` };
+        left.sort((a, b) => STB.dist(G.player.x, G.player.y, a.x, a.y) - STB.dist(G.player.x, G.player.y, b.x, b.y));
+        s.target = left[0]; s.objective = `Pantjagt: ${s.got}/${s.pts.length} flasker  ${mmss(90 - s.t)}`;
+      },
+      reward: 0,
+    },
+    {
+      id: 'taxa', name: 'Cykeltaxa', col: '#ffd166', where: 'library',
+      desc: 'Kør passagerer rundt i byen på ladcykel',
+      start(G, s) {
+        const p = G.player, [x, y] = G.world.freeSpot(p.x + 2, p.y, .8);
+        s.bike = new STB.Bike(x, y, 0, 'cargo', '#ffd166', false); s.bike.mine = true; s.bike.persistent = true; s.bike.world = G.worldName; G.bikes.push(s.bike);
+        s.n = 0; s.stage = 0; s.used = []; s.t = 0;
+      },
+      update(G, s) {
+        if (!G.bikes.includes(s.bike)) return { fail: 'Taxaen er væk.' };
+        if (G.player.bike !== s.bike) { s.target = s.bike; s.objective = 'Cykeltaxa: hop på den gule ladcykel'; return; }
+        if (!s.from) { s.from = STB.randomAddress(G, G.player, 150, 450, s.used); s.used.push(s.from.name); s.stage = 0; }
+        if (s.stage === 0) {
+          s.target = s.from; s.objective = `Cykeltaxa: hent passageren ved ${s.from.name} (${s.n}/3)`;
+          if (near(G, s.from, 5)) { s.stage = 1; s.to = STB.randomAddress(G, G.player, 250, 700, s.used); s.used.push(s.to.name); s.t = 0; s.limit = 25 + STB.dist(G.player.x, G.player.y, s.to.x, s.to.y) / 6; G.bubble(G.player.x, G.player.y, `Til ${s.to.name}, tak!`); }
+          return;
+        }
+        if (s.t > s.limit) return { fail: 'Passageren stod af i protest.', pay: s.n * 200 };
+        if (Math.random() < .004) G.bubble(G.player.x, G.player.y, STB.pick(FARES), G.player);
+        s.target = s.to; s.objective = `Cykeltaxa: kør passageren til ${s.to.name}  ${mmss(s.limit - s.t)}`;
+        if (near(G, s.to, 5)) {
+          const pay = 200 + Math.round((s.limit - s.t) * 6); G.money += pay; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .8, text: `+${pay} KR` }); G.audio && G.audio.cash();
+          s.n++; s.from = null; if (s.n >= 3) return 'done';
+        }
+      },
+      reward: 300,
+    },
+    {
+      id: 'flugt', name: 'Politiflugt', col: '#6fa8ff', where: 'police',
+      desc: 'Start med 3 stjerner og hold dig fri af politiet i 75 sekunder',
+      start(G, s) { G.addWanted(3, true); s.t = 0; G.bubble(G.player.x, G.player.y, 'Hey, betjent! Fang mig, hvis du kan!'); },
+      update(G, s) {
+        s.target = null; s.objective = `Politiflugt: hold dig fri!  ${mmss(75 - s.t)}`;
+        if (s.wanted0 === undefined) s.wanted0 = true;
+        if (G.wanted < 2 && s.t < 75) G.addWanted(2, true);
+        if (s.t >= 75) { G.wanted = 0; G.heat = 0; G.money += 1500; G.showFlash('FRI!', '+1.500 kr for at narre politiet', '#6fa8ff'); return 'done'; }
+      },
+      reward: 0,
+    },
+  );
+  // Bliver Lea anholdt eller kørt ned under et sidejob, slutter det
+  for (const fn of ['busted', 'wasted']) {
+    const base = G[fn];
+    G[fn] = function () { if (this.side) this.finishSide(false, fn === 'busted' ? 'Anholdt!' : 'Kørt ned!'); return base.call(this); };
+  }
 })();

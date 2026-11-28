@@ -46,7 +46,7 @@ Kæden sender Lea opgaver som sms (se dem igen på telefonen, T):
 15. Klokkeren ved Fangetårnet – bosskamp
 16. Fred i Allerød – afslutningen
 
-**Sidejob** (kan tages igen og igen): Cykelbud (pakker på tid), Bestillingstyveri (en bestemt cykel i en bestemt farve) og Gadeløb (checkpoints på tid).
+**Sidejob** (kan tages igen og igen, i begge byer): Cykelbud (pakker på tid), Bestillingstyveri (en bestemt cykel i en bestemt farve), Gadeløb (checkpoints på tid), Pantjagt (flasker før tiden løber ud), Cykeltaxa (passagerer på ladcykel) og Politiflugt (hold dig fri i 75 sekunder med 3 stjerner).
 
 Derudover: cyklister man kan hive af cyklen, vrede ejere, pølsevogne (liv), butikker (våben, cykler, ny frisure), Kvikk Lunsj gemt rundt omkring og radio på cyklen.
 

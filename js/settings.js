@@ -142,7 +142,7 @@ STB.UI = class {
         <h4>Klaret (${done.length}/${STB.MISSIONS.length})</h4>${done.length ? '<ul>' + done.map(d => `<li>✔ ${esc(d.title)}</li>`).join('') + '</ul>' : '<p class="empty">Ingen endnu.</p>'}
         <h4>Sidejob</h4><ul>
           ${(STB.SIDEJOBS || []).map(d => `<li>• ${esc(d.name)}: ${esc(d.desc)}</li>`).join('')}
-          <li>Find dem ved stationen (blå), Cykelkælderen (grøn) og ${G.worldName === 'allerod' ? 'Lillerød Kirke' : 'parken Posen'} (orange).</li>
+          <li>Find dem ved de farvede ringe på kortet (M). Gå hen og tryk E.</li>
           <li>Klaret: ${s.sideJobs || 0}</li>
         </ul>
         <h4>Statistik</h4><ul>
