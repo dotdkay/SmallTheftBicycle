@@ -138,7 +138,13 @@ STB.UI = class {
       const kvTotal = 12 + 6, kvFound = Object.keys(G.flags || {}).filter(k => k.startsWith('kv') && k !== 'kvikkGiven').length;
       c.innerHTML = `
         <h4>Nu</h4>${m ? `<div class="msg"><div class="from">${esc(m.def.title)}</div><div>${esc(m.objective || '')}</div></div>` : '<p class="empty">Ingen aktiv mission. Vent på en sms fra Kæden.</p>'}
-        <h4>Klaret</h4>${done.length ? '<ul>' + done.map(d => `<li>✔ ${esc(d.title)}</li>`).join('') + '</ul>' : '<p class="empty">Ingen endnu.</p>'}
+        ${G.side ? `<h4>Sidejob</h4><div class="msg"><div class="from">${esc(G.side.def.name)}</div><div>${esc(G.side.objective || '')}</div></div>` : ''}
+        <h4>Klaret (${done.length}/${STB.MISSIONS.length})</h4>${done.length ? '<ul>' + done.map(d => `<li>✔ ${esc(d.title)}</li>`).join('') + '</ul>' : '<p class="empty">Ingen endnu.</p>'}
+        <h4>Sidejob</h4><ul>
+          ${(STB.SIDEJOBS || []).map(d => `<li>• ${esc(d.name)}: ${esc(d.desc)}</li>`).join('')}
+          <li>Find dem ved stationen (blå), Cykelkælderen (grøn) og ${G.worldName === 'allerod' ? 'Lillerød Kirke' : 'parken Posen'} (orange).</li>
+          <li>Klaret: ${s.sideJobs || 0}</li>
+        </ul>
         <h4>Statistik</h4><ul>
           <li>Penge: ${STB.fmtKr(G.money || 0)}</li>
           <li>Cykler stjålet: ${s.stolen || 0}</li>

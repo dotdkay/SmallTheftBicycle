@@ -47,7 +47,10 @@
         this.t -= 1; const prev = this.a; this.a = this.b;
         const all = this.a.adj.filter(e => this.world.pedGraph.nodes[e.n] !== prev);
         const ok = all.filter(rideable);
-        this.edge = STB.pick(ok.length ? ok : all.length ? all : this.a.adj); this.b = this.world.pedGraph.nodes[this.edge.n];
+        const optsC = ok.length ? ok : all.length ? all : this.a.adj;
+        if (this.flee) { const p = G.player, N = this.world.pedGraph.nodes; this.edge = optsC.slice().sort((e1, e2) => STB.dist(N[e2.n].x, N[e2.n].y, p.x, p.y) - STB.dist(N[e1.n].x, N[e1.n].y, p.x, p.y))[Math.random() < .8 ? 0 : optsC.length - 1]; }
+        else this.edge = STB.pick(optsC);
+        this.b = this.world.pedGraph.nodes[this.edge.n];
       }
       this.place();
     }
@@ -80,7 +83,7 @@
   STB.LINES.owner.push('Stop tyven!', 'Den har jeg selv samlet!', 'Kom her, din lille cykeltyv!', 'Jeg har din nummerplade! ...nej vent');
   G.spawnCyclists = function (initial) {
     const w = this.world, p = this.player;
-    this.cyclists = (this.cyclists || []).filter(c => STB.dist(c.x, c.y, p.x, p.y) < 200);
+    this.cyclists = (this.cyclists || []).filter(c => c.keep || STB.dist(c.x, c.y, p.x, p.y) < 200);
     const target = Math.round(10 * (1 - .65 * this.env.night) * (1 - .7 * this.env.rain));
     for (let k = 0; k < 4 && this.cyclists.length < target; k++) {
       const a = Math.random() * 7, d = (initial ? 20 : 60) + Math.random() * 80;

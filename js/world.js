@@ -105,6 +105,7 @@ STB.World = class {
       if (n.k === 'tree') this._tree(n.x, n.y, 1);
       else if (n.k === 'bp') this._bikeRow(n.x, n.y, STB.hash(n.x * 10, n.y * 10) < .5 ? 0 : Math.PI / 2, 5);
       else if (n.k === 'station') this.poi.push({ name: n.n || 'Station', x: n.x, y: n.y, k: 'station' });
+      if (n.n && n.k !== 'station') this.poi.push({ name: n.n, x: n.x, y: n.y, k: 'node:' + (n.am || n.sh || n.k) });
     }
     for (const a of areas) if (a.k === 'amenity:bicycle_parking') {
       const [x0, y0, x1, y1] = a.bb, horiz = (x1 - x0) > (y1 - y0);

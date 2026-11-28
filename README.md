@@ -33,7 +33,20 @@ Kæden sender Lea opgaver som sms (se dem igen på telefonen, T):
 5. Toget til Allerød – S-toget med en racer eller elcykel til Kædens hæler
 6. Kædens indkøbsliste – to cykler i Allerød
 7. Kvikk Lunsj-jagten – tre gemte Kvikk Lunsj i Allerød
-8. **The Big Kvikk Lunsj Heist** – finalen
+8. **The Big Kvikk Lunsj Heist** – finalen på del 1
+
+**Del 2: Ringklokkerne** (en rivaliserende cykelbande fra Hillerød)
+
+9. Tyven med ringklokken – fang en flygtende tyv i Allerød
+10. Ringklokkernes lager – hent Kædens guldcykler ved Erhvervshuset, forbi bøllerne
+11. Rundt om Slotssøen – checkpoint-løb på tid
+12. Pizza på rekordtid – tre pizzaer fra Slots Pizza til rigtige adresser
+13. Flyglet – en skrøbelig ladcykel fra Royal Stage til Hillerød Bibliotek
+14. Dommerens elcykel – fra Retten i Hillerød med S-toget til Allerød
+15. Klokkeren ved Fangetårnet – bosskamp
+16. Fred i Allerød – afslutningen
+
+**Sidejob** (kan tages igen og igen): Cykelbud (pakker på tid), Bestillingstyveri (en bestemt cykel i en bestemt farve) og Gadeløb (checkpoints på tid).
 
 Derudover: cyklister man kan hive af cyklen, vrede ejere, pølsevogne (liv), butikker (våben, cykler, ny frisure), Kvikk Lunsj gemt rundt omkring og radio på cyklen.
 

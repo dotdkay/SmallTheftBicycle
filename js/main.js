@@ -33,6 +33,46 @@
       if (q.get('mission')) G.missionIdx = +q.get('mission');
       if (q.has('tog')) { G.money += 24; G.takeTrain(); }
       if (q.has('indst')) G.ui.toggle('settings');
+      // ?autotest=8,9,10 eller ?autotest=side : en automatisk "spiller" følger missionsmålet
+      if (q.get('autotest')) {
+        const none = { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 };
+        const run = (s, inp = none) => { for (let i = 0; i < s * 30; i++) { G.input.state = Object.assign({}, inp); G.time += 1 / 30; G.update(1 / 30, inp); } };
+        const tp = (x, y) => { G.player.x = x; G.player.y = y; G.player.vx = G.player.vy = 0; if (G.player.bike) { G.player.bike.x = x; G.player.bike.y = y; } };
+        const step = () => {
+          const m = G.side || G.mission; if (!m) return false;
+          const t = m.target, obj = m.objective || '';
+          G.wanted = 0; G.heat = 0; G.player.hp = 100;
+          if (/S-toget/.test(obj) && t) { tp(t.x, t.y); G.money += 24; G.takeTrain(); run(.35); return true; }
+          if (/Stjæl en cykel|Skaf en racer/.test(obj) && (!t || /gågaden/.test(obj))) { if (t) { tp(t.x, t.y); run(.2); } const want = /racer/.test(obj) ? ['racer', 'el'] : null; const b = G.bikes.filter(x => !x.rider && !x.mine && (!want || want.includes(x.type))).sort((a, c) => STB.dist(a.x, a.y, G.player.x, G.player.y) - STB.dist(c.x, c.y, G.player.x, G.player.y))[0]; if (b) { tp(b.x, b.y); if (G.player.mode === 'bike') G.dismount(); b.locked = false; G.mount(b); } else if (want) G.giveBike('racer'); run(.35); return true; }
+          if (/hop på en cykel|på cykel/i.test(obj) && G.player.mode === 'foot') G.giveBike('city');
+          if (t instanceof STB.Bike) { tp(t.x, t.y); if (G.player.mode === 'bike' && G.player.bike !== t) G.dismount(); t.locked = false; if (G.player.bike !== t) G.mount(t); }
+          else if (t instanceof STB.Cyclist) { tp(t.x + 1, t.y); G.cyclistInteract({ interactP: true }); }
+          else if (t instanceof STB.Cop) { t.hp = 0; t.state = 'down'; t.timer = 1e9; }
+          else if (t) tp(t.x, t.y);
+          if (/Stig af/.test(obj)) G.dismount();
+          run(.35, Object.assign({}, none, { interact: /Bryd|Hold E/.test(obj) || /lagerdøren/.test(obj) }));
+          return true;
+        };
+        const list = q.get('autotest') === 'side' ? [] : q.get('autotest').split(',').map(Number);
+        G.flags.allerod = true;
+        for (const idx of list) {
+          G.side = null; G.mission = null; G.missionIdx = idx; G.queueMission(.05); run(.2);
+          const title = G.mission && G.mission.def.title; let k = 0;
+          while (G.mission && G.missionIdx === idx && k++ < 80) step();
+          console.log('AUTOTEST', idx, title, G.missionIdx > idx ? 'KLARET' : 'IKKE KLARET (' + (G.objective || 'mission fejlet') + ')', '| penge', G.money);
+        }
+        if (q.get('autotest') === 'side') {
+          G.missionIdx = 999; G.mission = null; G.queueMission(1e9);
+          for (const def of STB.SIDEJOBS) {
+            const at = G.places[def.where]; tp(at.x + (def.where === 'fence' ? 3 : 0), at.y + (def.where === 'fence' ? 3 : 0));
+            run(.1, Object.assign({}, none, { interactP: true }));
+            G.input.state = Object.assign({}, none, { interactP: true }); G.updateMission(1 / 30);
+            const started = !!G.side; let k = 0, money = G.money;
+            while (G.side && k++ < 80) step();
+            console.log('AUTOTEST sidejob', def.name, started ? (G.side ? 'IKKE KLARET' : 'slut') : 'STARTEDE IKKE', '| tjent', G.money - money);
+          }
+        }
+      }
       // ?heisttest: kører finalen igennem trin for trin og logger undervejs
       if (q.get('mtest')) {
         const none = { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }, run = s => { for (let i = 0; i < s * 30; i++) { G.input.state = none; G.time += 1 / 30; G.update(1 / 30, none); } };

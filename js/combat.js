@@ -120,7 +120,7 @@
           if (t.state === 'down' || STB.dist(b.x, b.y, t.x, t.y) > .55) continue;
           t.hp -= b.dmg; t.state = 'down'; t.timer = t.hp > 0 ? 4 : 1e9; b.life = 0;
           if (!t.cop) t.talk(STB.pick(STB.LINES.hit));
-          this.addWanted(t.cop ? 2 : 1, true); break;
+          if (t.kind !== 'thug' && t.kind !== 'boss') this.addWanted(t.cop ? 2 : 1, true); break;
         }
         for (const c of this.cars) if (STB.dist(b.x, b.y, c.x, c.y) < 1.4) { b.life = 0; this.sparks.push({ x: b.x, y: b.y, t: .15 }); c.v *= .5; break; }
       }

@@ -372,7 +372,7 @@ STB.Game = class {
         this.audio && this.audio.punch();
         this.move(ped, dx / (d || 1) * 1.8, dy / (d || 1) * 1.8, .3);
         this.fx.push({ type: 'burst', x: ped.x, y: ped.y, t: .3 }, { type: 'pow', x: ped.x, y: ped.y, t: .7, text: STB.pick(['POW!', 'BAM!', 'SMÆK!', 'BONK!', 'DASK!']) });
-        this.witnessCheck(1, 1.5, ped); this.addWanted(ped.cop ? 2 : 1, true);
+        this.witnessCheck(1, 1.5, ped); if (ped.kind !== 'thug' && ped.kind !== 'boss') this.addWanted(ped.cop ? 2 : 1, true);
         break;
       }
     }

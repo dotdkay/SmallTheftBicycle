@@ -87,7 +87,7 @@ STB.HUD = class {
     this.text(g, clock, W / 2, 7 * u, 5 * u, '#fff', 'center');
     if (G.worldName === 'allerod') this.text(g, 'ALLERØD', W / 2, 14 * u, 4 * u, '#9fd0ff', 'center');
     // pil mod missionsmålet, når det er uden for skærmen
-    const tgt = G.mission && G.mission.target;
+    const tgt = (G.side && G.side.target) || (G.mission && G.mission.target);
     if (tgt && tgt.x !== undefined) {
       const [tx, ty] = G.renderer.toScreen(tgt.x, tgt.y), m = 26 * u;
       if (tx < m || ty < m || tx > W - m || ty > H - m) {
