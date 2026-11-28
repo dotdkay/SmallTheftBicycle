@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Small Theft Bicycle</title>
+<meta name="description" content="Et top-down cykeltyveri-spil i Hillerød. Lea, Kæden og The Big Kvikk Lunsj Heist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="menu" class="overlay">
+  <div class="panel">
+    <h1>Small Theft <span>Bicycle</span></h1>
+    <p class="tag">Hillerød · Lea · Kæden</p>
+    <div class="buttons">
+      <button id="btnContinue" class="hidden">Fortsæt</button>
+      <button id="btnNew">Nyt spil</button>
+      <button id="btnHelp">Styring</button>
+    </div>
+    <div id="help" class="help hidden">
+      <table>
+        <tr><th></th><th>Tastatur</th><th>Gamepad</th></tr>
+        <tr><td>Gå / styr</td><td>WASD / pile</td><td>Venstre pind</td></tr>
+        <tr><td>Træd i pedalerne</td><td>W</td><td>RT eller A</td></tr>
+        <tr><td>Brems</td><td>S</td><td>LT</td></tr>
+        <tr><td>Løb</td><td>Shift</td><td>B</td></tr>
+        <tr><td>Stjæl / stig af / brug</td><td>E (hold for lås)</td><td>Y</td></tr>
+        <tr><td>Slå</td><td>Mellemrum</td><td>X</td></tr>
+        <tr><td>Skift våben</td><td>Q</td><td>LB</td></tr>
+        <tr><td>Radio</td><td>R</td><td>RB</td></tr>
+        <tr><td>Kort</td><td>M</td><td>Back</td></tr>
+        <tr><td>Pause</td><td>Esc</td><td>Start</td></tr>
+      </table>
+    </div>
+    <p class="hint">Tryk <b>Enter</b> eller <b>A</b> på gamepad for at starte</p>
+    <p class="small"><a href="bagom/">Bagom: sådan blev grafikken til</a></p>
+    <p class="small">Kortdata © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <h2>PAUSE</h2>
+    <div class="buttons">
+      <button id="btnResume">Fortsæt</button>
+      <button id="btnSave">Gem</button>
+      <button id="btnQuit">Hovedmenu</button>
+    </div>
+    <p class="hint">Esc / Start for at fortsætte</p>
+  </div>
+</div>
+
+<div id="loading" class="overlay"><div class="panel"><h2>Bygger Hillerød...</h2><p class="small">Henter veje, huse og søer fra OpenStreetMap</p></div></div>
+
+<script src="data/hillerod.js"></script>
+<script src="data/allerod.js"></script>
+<script src="js/util.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/render.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/input.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/game.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

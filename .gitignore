@@ -1,0 +1,4 @@
+.osm-raw/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bagom Small Theft Bicycle</title>
+<meta name="description" content="Sådan blev grafikken til Small Theft Bicycle til: fra fire stilprøver til pixelart med dybde, døgn og vejr, og det rigtige Hillerød fra OpenStreetMap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #14161c; --card: #1d2029; --text: #ece9e2; --muted: #9aa0ad; --pink: #ff3fa0; --yellow: #ffe14d; --line: #2c303b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 system-ui, "Segoe UI", sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 40px 16px 64px; }
+h1 { font-family: 'Press Start 2P', monospace; font-size: clamp(18px, 3.4vw, 30px); line-height: 1.4; margin: 0 0 8px; }
+h1 span { color: var(--pink); }
+.lead { color: var(--muted); max-width: 720px; margin: 0 0 40px; }
+nav a, .lead a, p a { color: #ff9fd0; }
+nav { margin-bottom: 28px; font-size: 15px; }
+.step { position: relative; padding-left: 36px; margin: 0 0 56px; border-left: 3px solid var(--line); }
+.step::before { content: attr(data-n); position: absolute; left: -17px; top: -2px; width: 31px; height: 31px; background: var(--pink); color: #000; font: 12px 'Press Start 2P', monospace; display: grid; place-items: center; box-shadow: 3px 3px 0 #000; }
+h2 { font-size: 23px; margin: 0 0 4px; }
+.when { font-size: 13px; color: var(--yellow); font-family: 'Press Start 2P', monospace; margin-bottom: 12px; }
+figure { margin: 18px 0 0; }
+figure img { display: block; width: 100%; height: auto; border: 3px solid #000; box-shadow: 6px 6px 0 #000; image-rendering: pixelated; background: #000; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.quote { border-left: 3px solid var(--yellow); padding: 4px 0 4px 16px; color: #d8d4cb; font-style: italic; margin: 14px 0; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+.btn { display: inline-block; font: 12px 'Press Start 2P', monospace; background: var(--pink); color: #000; text-decoration: none; padding: 12px 16px; box-shadow: 4px 4px 0 #000; margin: 8px 12px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); padding: 14px; }
+.stat b { display: block; font: 16px 'Press Start 2P', monospace; color: var(--yellow); margin-bottom: 6px; }
+.stat span { font-size: 14px; color: var(--muted); }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="../">← Spil Small Theft Bicycle</a> · <a href="stilproever.html">Se de levende stilprøver</a></nav>
+  <h1>Bagom Small <span>Theft</span> Bicycle</h1>
+  <p class="lead">Sådan blev grafikken til: fra en løs idé om "et top-down spil fra 90'erne, men med cykler" til en pixelart-udgave af Hillerød med dag, nat og regn. Alt er tegnet i kode. Der er ingen billedfiler i spillet, og kortet er bygget ud fra OpenStreetMap.</p>
+
+  <section class="step" data-n="1">
+    <h2>Fire bud på en stil</h2>
+    <div class="when">Runde 1</div>
+    <p>Det første ønske var, at spillet skulle ligne de klassiske top-down kriminalitetsspil fra slutningen af 90'erne, men uden biltyveri. Hovedpersonen har ikke kørekort, så hun stjæler cykler i stedet. Vi lavede fire bud, og de viser alle det samme lille gadehjørne:</p>
+    <ul>
+      <li><b>A – 90'er-pixelart:</b> lav opløsning, mættede farver og hårde skygger.</li>
+      <li><b>B – Flad vektor:</b> pastelfarver og bløde former.</li>
+      <li><b>C – Low-poly 3D:</b> bygninger, der rejser sig op mod kameraet.</li>
+      <li><b>D – Levende kort:</b> et OpenStreetMap-kort med GPS-spor.</li>
+    </ul>
+    <figure><img src="img/01-foerste-bud.png" alt="Fire stilprøver: pixelart, flad vektor, low-poly 3D og kort-look" loading="lazy"><figcaption>De fire første bud side om side. A blev valgt, men "lidt pænere".</figcaption></figure>
+  </section>
+
+  <section class="step" data-n="2">
+    <h2>A bliver til A+: pixelart med dybde</h2>
+    <div class="when">Runde 2</div>
+    <p class="quote">"Kan man vælge stil A, men gøre det lidt pænere?"</p>
+    <p>A+ beholdt pixelarten, men fik meget mere med: slidt asfalt med revner og olieplamager, tegltage, gule mursten, fliser, gadelygter og vinduer, der lyser. Det største skridt var, at bygningernes vægge nu vipper med kameraet, når det følger spilleren. Så føles byen pludselig høj. Fire stemninger blev afprøvet: dagslys, nat, regnvejr og mættede 90'er-farver.</p>
+    <figure><img src="img/02-a-plus.png" alt="Stil A+ i dagslys, nat, regn og mættede farver" loading="lazy"><figcaption>A+ i fire stemninger. Dagslys, nat og regn gik videre.</figcaption></figure>
+  </section>
+
+  <section class="step" data-n="3">
+    <h2>Dag, nat og regn i én døgnrytme</h2>
+    <div class="when">Runde 3</div>
+    <p class="quote">"Det skal være en kombination af A+1, A+2 og A+3."</p>
+    <p>I stedet for at vælge én stemning blev de tre slået sammen til et døgn. Solen går ned i orange, gadelygterne tænder, vinduerne lyser, og regnbyger kommer og går. Et døgn i spillet varer 24 minutter. Nogle missioner bestemmer selv tid og vejr, fx "Våde nætter i gågaden", hvor det altid regner.</p>
+    <figure><img src="img/03-doegn-og-vejr.png" alt="Demo af døgn og vejr ved solnedgang med regn" loading="lazy"><figcaption>Demoen kl. 19:36 i regnvejr: solnedgang, tændte lygter og afdæmpede farver.</figcaption></figure>
+  </section>
+
+  <section class="step" data-n="4">
+    <h2>Det rigtige Hillerød</h2>
+    <div class="when">Fra kort til spilbane</div>
+    <p>Veje, huse, søer, parker, skove, jernbane og cykelstativer hentes fra OpenStreetMap og laves om til spilbane. Bygningernes højde kommer fra kortdata, når den findes. Ellers bliver den gættet ud fra bygningstype og størrelse. Fortove, kantsten, vejstriber og lygtepæle bliver lagt på automatisk langs vejene.</p>
+    <div class="stats">
+      <div class="stat"><b>4,4 × 2,8</b><span>km Hillerød</span></div>
+      <div class="stat"><b>~8.000</b><span>bygninger</span></div>
+      <div class="stat"><b>~3.500</b><span>veje og stier</span></div>
+      <div class="stat"><b>+ Allerød</b><span>med S-toget</span></div>
+    </div>
+    <div class="grid">
+      <figure><img src="img/04-foerste-spilbillede.png" alt="Første billede fra spillet i Kongens Vænge" loading="lazy"><figcaption>Det allerførste billede fra spillet: Kongens Vænge, hvor Lea bor. Alt var for lille, så kameraet blev zoomet ind.</figcaption></figure>
+      <figure><img src="img/05-kongens-vaenge.png" alt="Lea på en gul racercykel i Kongens Vænge med sms fra Kæden" loading="lazy"><figcaption>Lea på den gule racer. Kæden sender den første sms.</figcaption></figure>
+      <figure><img src="img/06-station-nat.png" alt="Hillerød Station om natten med gadelys" loading="lazy"><figcaption>Hillerød Station kl. 22:30.</figcaption></figure>
+      <figure><img src="img/07-slotspladsen-regn.png" alt="Slotspladsen ved Frederiksborg Slot i regnvejr" loading="lazy"><figcaption>Regn på Slotspladsen ved Frederiksborg Slot.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="step" data-n="5">
+    <h2>Figurerne</h2>
+    <div class="when">Lea og Kæden</div>
+    <p><b>Lea</b> er hovedpersonen: pink jakke og en rødlig hestehale, så hun er let at få øje på i myldret ovenfra. <b>Kæden</b> er den mystiske hjerne i Allerød, som sender sms'er med opgaver, køber stjålne cykler til dobbelt pris og har et kolonihavehus som skjulested. Kæden samler på Kvikk Lunsj. Det fører til finalen: <b>The Big Kvikk Lunsj Heist</b>.</p>
+  </section>
+
+  <a class="btn" href="../">Spil nu</a><a class="btn" href="stilproever.html">Levende stilprøver</a>
+  <p></p>
+  <footer>Kortdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Spillet og grafikken er lavet i HTML5/JavaScript, og alt er tegnet i kode.</footer>
+</div>
+</body>
+</html>

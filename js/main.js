@@ -1,0 +1,46 @@
+'use strict';
+// Start: bygger verden bag en indlæsningsskærm og kobler menuerne på.
+(function () {
+  const $ = id => document.getElementById(id);
+  setTimeout(() => {
+    const t0 = performance.now();
+    const G = window.game = new STB.Game();
+    G.worlds.hillerod = new STB.World('hillerod');
+    console.log('Hillerød bygget på', Math.round(performance.now() - t0), 'ms');
+    $('loading').classList.add('hidden');
+    if (G.hasSave()) $('btnContinue').classList.remove('hidden');
+    $('btnContinue').onclick = () => G.loadGame();
+    $('btnNew').onclick = () => { if (!G.hasSave() || confirm('Starte forfra? Det gemte spil bliver overskrevet.')) G.newGame(); };
+    $('btnHelp').onclick = () => $('help').classList.toggle('hidden');
+    $('btnResume').onclick = () => G.resume();
+    $('btnSave').onclick = () => { if (!G.save()) alert('Du kan ikke gemme, mens politiet er efter dig.'); G.resume(); };
+    $('btnQuit').onclick = () => { G.save(true); location.reload(); };
+    // Testparametre: ?start&klok=22&regn&sted=slot&cykel
+    const q = new URLSearchParams(location.search);
+    if (q.has('start')) {
+      G.newGame();
+      if (q.get('klok')) G.clock = +q.get('klok');
+      if (q.has('regn')) { G.rainTarget = 1; G.rainLevel = 1; G.weatherTimer = 99; }
+      else { G.rainTarget = 0; G.rainLevel = 0; G.weatherTimer = 99; }
+      const sted = q.get('sted'); if (sted && G.places[sted]) G.spawnPlayer(G.places[sted].x, G.places[sted].y);
+      if (q.has('cykel')) { const b = new STB.Bike(G.player.x, G.player.y, 0, q.get('cykel') || 'racer', '#f5d90a', false); b.world = G.worldName; G.bikes.push(b); G.mount(b); }
+      if (q.get('fart')) { const p = G.player; p.vx = +q.get('fart'); }
+      if (q.get('efterlyst')) G.addWanted(+q.get('efterlyst'), true);
+      if (q.has('vaaben')) { G.weapons.push('pistol', 'smg', 'molotov', 'bat', 'cutter'); G.ammo = { pistol: 50, smg: 200, molotov: 5 }; }
+      if (q.get('mission')) G.missionIdx = +q.get('mission');
+      if (q.has('tog')) { G.money += 24; G.takeTrain(); }
+      G.updateEnv(0);
+      // ?sim=10&hold=throttle,steer  kører spillet frem N sekunder (til test)
+      if (q.get('sim')) {
+        const hold = (q.get('hold') || '').split(',');
+        const fake = { mx: 0, my: 0, steer: hold.includes('steer') ? .4 : 0, throttle: hold.includes('throttle') ? 1 : 0, brake: 0 };
+        if (hold.includes('walk')) fake.mx = 1;
+        for (let i = 0; i < +q.get('sim') * 30; i++) { G.time += 1 / 30; G.update(1 / 30, fake); }
+        if (G.sms) console.log('SMS:', G.sms.text);
+        console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length);
+      }
+    }
+    // Klik på lærredet giver fokus (og starter lyd)
+    $('game').addEventListener('pointerdown', () => G.audio && G.audio.start());
+  }, 30);
+})();
