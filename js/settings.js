@@ -1,8 +1,10 @@
 'use strict';
 // Indstillinger (O eller via pause-menuen) og konsol (tasten ½ / § / ` til venstre for 1).
 STB.SETTINGS_KEY = 'small-theft-bicycle-settings';
-STB.settings = Object.assign({ fps: false, tempo: 1, zoom: 'auto', bikeCtrl: 'klassisk', quality: 'høj', music: .5, sfx: .8, god: false },
+STB.settings = Object.assign({ fps: false, tempo: 1, zoom: 'normal', footCtrl: 'verden', bikeCtrl: 'klassisk', quality: 'høj', music: .5, sfx: .8, god: false },
   (() => { try { return JSON.parse(localStorage.getItem(STB.SETTINGS_KEY)) || {}; } catch (e) { return {}; } })());
+// v2: fast zoom er ny standard (auto-zoom gjorde folk søsyge)
+if (!STB.settings.v2) { if (STB.settings.zoom === 'auto') STB.settings.zoom = 'normal'; STB.settings.v2 = true; }
 STB.saveSettings = () => { try { localStorage.setItem(STB.SETTINGS_KEY, JSON.stringify(STB.settings)); } catch (e) { } };
 
 STB.UI = class {
@@ -33,6 +35,7 @@ STB.UI = class {
       <label class="row"><span>Vis FPS og tegnetid</span><input type="checkbox" id="setFps"></label>
       <label class="row"><span>Tempo <b id="tempoV"></b></span><input type="range" id="setTempo" min="0.75" max="2" step="0.05"></label>
       <label class="row"><span>Zoom</span><select id="setZoom"><option value="auto">Auto (zoomer ud ved fart)</option><option value="tæt">Tæt</option><option value="normal">Normal</option><option value="langt">Langt ude</option></select></label>
+      <label class="row"><span>Gå-styring</span><select id="setFoot"><option value="verden">Verdenshjørner (W = op ad skærmen)</option><option value="figur">Følg figuren (W = frem, A/D drejer)</option></select></label>
       <label class="row"><span>Cykelstyring</span><select id="setBike"><option value="klassisk">Klassisk (A/D drejer cyklen)</option><option value="retning">Retning (cyklen kører den vej du trykker, Shift bremser)</option></select></label>
       <label class="row"><span>Grafik</span><select id="setQ"><option value="høj">Høj</option><option value="lav">Lav (hurtigere)</option></select></label>
       <label class="row"><span>Musik</span><input type="range" id="setMusic" min="0" max="1" step="0.05"></label>
@@ -51,6 +54,7 @@ STB.UI = class {
     $('setZoom').onchange = e => { s.zoom = e.target.value; STB.saveSettings(); };
     $('setQ').onchange = e => { s.quality = e.target.value; STB.saveSettings(); };
     $('setBike').onchange = e => { s.bikeCtrl = e.target.value; STB.saveSettings(); };
+    $('setFoot').onchange = e => { s.footCtrl = e.target.value; STB.saveSettings(); };
     $('setMusic').oninput = e => { s.music = +e.target.value; STB.saveSettings(); };
     $('setSfx').oninput = e => { s.sfx = +e.target.value; STB.saveSettings(); };
     $('setClose').onclick = () => this.toggle(null);
@@ -59,7 +63,7 @@ STB.UI = class {
   refresh() {
     const s = STB.settings, $ = id => this.panel.querySelector('#' + id);
     $('setFps').checked = s.fps; $('setTempo').value = s.tempo; $('tempoV').textContent = s.tempo.toFixed(2) + 'x';
-    $('setZoom').value = s.zoom; $('setBike').value = s.bikeCtrl || 'klassisk'; $('setQ').value = s.quality; $('setMusic').value = s.music; $('setSfx').value = s.sfx;
+    $('setZoom').value = s.zoom; $('setBike').value = s.bikeCtrl || 'klassisk'; $('setFoot').value = s.footCtrl || 'verden'; $('setQ').value = s.quality; $('setMusic').value = s.music; $('setSfx').value = s.sfx;
   }
   print(t) { const d = document.createElement('div'); d.textContent = t; this.log.appendChild(d); this.log.scrollTop = 1e9; }
   run(line) {
@@ -67,7 +71,7 @@ STB.UI = class {
     this.print('> ' + line);
     const need = () => { if (!G.player) { this.print('Start et spil først.'); return false; } return true; };
     const cmds = {
-      hjælp: () => this.print('fps · tempo 1.5 · zoom auto|tæt|normal|langt · grafik lav|høj · penge 5000 · klok 22 · regn · sol · efterlyst 3 · fri · våben · cykel racer|el|bmx|cargo|city|police · sted station|slot|arkaden|home|fence|smed|shady · tog · mission 0-5 · cykelstyring klassisk|retning · gem · gud · liv'),
+      hjælp: () => this.print('fps · tempo 1.5 · zoom auto|tæt|normal|langt · grafik lav|høj · penge 5000 · klok 22 · regn · sol · efterlyst 3 · fri · våben · cykel racer|el|bmx|cargo|city|police · sted station|slot|arkaden|home|fence|smed|shady · tog · mission 0-5 · gåstyring verden|figur · cykelstyring klassisk|retning · gem · gud · liv'),
       fps: () => { s.fps = !s.fps; this.print('FPS ' + (s.fps ? 'til' : 'fra')); },
       tempo: () => { if (n > 0) s.tempo = STB.clamp(n, .5, 3); this.print('Tempo ' + s.tempo); },
       zoom: () => { if (['auto', 'tæt', 'normal', 'langt'].includes(a[0])) s.zoom = a[0]; this.print('Zoom ' + s.zoom); },
@@ -84,6 +88,7 @@ STB.UI = class {
       tog: () => need() && (G.money += 24, G.takeTrain(), this.print('Tog!')),
       mission: () => need() && (G.mission = null, G.missionIdx = STB.clamp(n | 0, 0, STB.MISSIONS.length - 1), G.queueMission(1), this.print('Mission ' + G.missionIdx)),
       gem: () => need() && this.print(G.save() ? 'Gemt' : 'Kan ikke gemme nu'),
+      gåstyring: () => { if (['verden', 'figur'].includes(a[0])) s.footCtrl = a[0]; this.print('Gå-styring: ' + s.footCtrl); },
       cykelstyring: () => { if (['klassisk', 'retning'].includes(a[0])) s.bikeCtrl = a[0]; this.print('Cykelstyring: ' + s.bikeCtrl); },
       gud: () => { s.god = !s.god; this.print('Udødelig ' + (s.god ? 'til' : 'fra')); },
       liv: () => need() && (G.player.hp = 100, this.print('Fuldt liv')),

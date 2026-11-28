@@ -48,7 +48,7 @@ STB.HUD = class {
     const G = this.G, u = this.unit(), W = innerWidth, H = innerHeight, A = STB.Art, p = G.player;
     // talebobler i verden
     for (const b of G.bubbles) {
-      const [sx, sy] = G.renderer.P(b.x, b.y, 2.2), x = sx * G.renderer.scale, y = sy * G.renderer.scale;
+      const [x, y] = G.renderer.toScreen(b.x, b.y, 2.2);
       const fs = 4 * u; g.font = `${fs}px 'Press Start 2P', monospace`;
       const tw = g.measureText(b.text).width + 4 * u;
       g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(x - tw / 2, y - 9 * u, tw, 7 * u);
@@ -57,9 +57,9 @@ STB.HUD = class {
     }
     // slag-tekster (POW!)
     for (const f of G.fx || []) if (f.type === 'pow') {
-      const [sx, sy] = G.renderer.P(f.x, f.y, 1.5), k = 1 - f.t / .7, sc = G.renderer.scale;
+      const [x, y] = G.renderer.toScreen(f.x, f.y, 1.5), k = 1 - f.t / .7;
       g.globalAlpha = Math.min(1, f.t * 3);
-      this.text(g, f.text, sx * sc, sy * sc - 10 * u - k * 14 * u, Math.round((6 + (k < .15 ? (1 - k / .15) * 3 : 0)) * u), k < .15 ? '#ffffff' : '#ffe14d', 'center');
+      this.text(g, f.text, x, y - 10 * u - k * 14 * u, Math.round((6 + (k < .15 ? (1 - k / .15) * 3 : 0)) * u), k < .15 ? '#ffffff' : '#ffe14d', 'center');
       g.globalAlpha = 1;
     }
     // hjerter

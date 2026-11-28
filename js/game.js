@@ -158,13 +158,18 @@ STB.Game = class {
     this.updateWanted(dt);
     this.updateMission(dt);
     // kamera med lidt fremsyn i kørselsretningen
-    const p = this.player, lead = p.mode === 'bike' ? .55 : .25;
-    // zoom: auto zoomer ud med farten, så man kan se hvad der kommer
-    const zs = STB.settings.zoom, spd = Math.hypot(p.vx, p.vy);
-    const zt = zs === 'tæt' ? .85 : zs === 'normal' ? 1 : zs === 'langt' ? 1.45 : 1 + .4 * STB.smooth(4, 24, spd);
-    this.zoom = (this.zoom || zt) + (zt - (this.zoom || zt)) * Math.min(1, dt * 1.2);
-    const tx = p.x + p.vx * lead, ty = p.y + p.vy * lead;
-    this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 6);
+    // Kameraet sidder fast på Lea. Kun "fremsynet" (et stykke frem i kørselsretningen)
+    // flytter sig, og det sker langsomt og blødt, så billedet ikke hele tiden retter ind.
+    const p = this.player, spd = Math.hypot(p.vx, p.vy);
+    const leadT = p.mode === 'bike' && spd > 3 ? .45 : 0;
+    const lx = p.vx * leadT, ly = p.vy * leadT;
+    this.lead = this.lead || { x: 0, y: 0 };
+    this.lead.x += (lx - this.lead.x) * Math.min(1, dt * .9); this.lead.y += (ly - this.lead.y) * Math.min(1, dt * .9);
+    // zoom: fast som standard; "auto" zoomer meget langsomt ud ved høj fart
+    const zs = STB.settings.zoom;
+    const zt = zs === 'tæt' ? .85 : zs === 'langt' ? 1.45 : zs === 'auto' ? 1 + .3 * STB.smooth(8, 24, spd) : 1;
+    this.zoom = (this.zoom || zt) + (zt - (this.zoom || zt)) * Math.min(1, dt * .35);
+    this.cam.x = p.x + this.lead.x; this.cam.y = p.y + this.lead.y;
     // timere
     this.bubbles = this.bubbles.filter(b => (b.t -= dt) > 0);
     for (const ped of this.peds) if (ped.sayT > 0 && !ped.bub) { ped.bub = true; this.bubble(ped.x, ped.y, ped.say, ped); }
@@ -208,8 +213,16 @@ STB.Game = class {
       let mx = inp.mx, my = inp.my; const m = Math.hypot(mx, my);
       if (m > 1) { mx /= m; my /= m; }
       const sp = inp.sprint ? 11 : 6.8;
-      p.vx = mx * sp; p.vy = my * sp;
-      if (m > .1) { p.ang = Math.atan2(my, mx); p.anim += dt * sp * 2.2; }
+      if (STB.settings.footCtrl === 'figur') {
+        // Følg figuren: A/D drejer Lea, W går frem, S går baglæns
+        p.ang += inp.mx * 3.8 * dt;
+        const f = -inp.my * (inp.my > 0 ? .6 : 1);
+        p.vx = Math.cos(p.ang) * f * sp; p.vy = Math.sin(p.ang) * f * sp;
+        if (Math.abs(f) > .1 || Math.abs(inp.mx) > .1) p.anim += dt * sp * 2.2;
+      } else {
+        p.vx = mx * sp; p.vy = my * sp;
+        if (m > .1) { p.ang = Math.atan2(my, mx); p.anim += dt * sp * 2.2; }
+      }
       this.move(p, p.vx * dt, p.vy * dt, .35);
       this.footInteract(dt, inp);
       const wpn = STB.WEAPONS.find(w => w.id === this.weapons[this.weaponIdx]) || STB.WEAPONS[0];
@@ -616,14 +629,17 @@ STB.Game = class {
     for (const p of this.peds) p.draw(r);
     for (const c of this.cars) c.draw(r);
     this.drawCombat(r);
-    const p = this.player;
-    if (p.mode === 'bike') { r.sprite(p.bike.img, p.x, p.y, p.ang); r.sprite(p.ride[Math.floor(p.anim) % 2], p.x, p.y, p.ang); }
-    else if (p.stun > 0) r.sprite(p.downImg, p.x, p.y, p.ang);
-    else r.sprite(p.foot[Math.hypot(p.vx, p.vy) > .2 ? Math.floor(p.anim) % 4 : 0], p.x, p.y, p.ang);
+    // Lea selv tegnes i fuld opløsning til sidst (drawPlayerSmooth), så hun ikke hopper pixelvis
     this.drawFx(r);
     for (const b of this.bubbles) if (b.follow) { b.x = b.follow.x; b.y = b.follow.y; }
   }
   drawOverlays(r) { }
+  drawPlayerSmooth(r) {
+    const p = this.player; if (!p) return;
+    if (p.mode === 'bike') { r.spriteScreen(p.bike.img, p.x, p.y, p.ang); r.spriteScreen(p.ride[Math.floor(p.anim) % 2], p.x, p.y, p.ang); }
+    else if (p.stun > 0) r.spriteScreen(p.downImg, p.x, p.y, p.ang);
+    else r.spriteScreen(p.foot[Math.hypot(p.vx, p.vy) > .2 ? Math.floor(p.anim) % 4 : 0], p.x, p.y, p.ang);
+  }
   drawLights(r, on) {
     const p = this.player;
     for (const c of this.cars) {

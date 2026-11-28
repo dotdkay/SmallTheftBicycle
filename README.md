@@ -9,7 +9,7 @@ Et top-down open-world-spil til browseren (Chrome/Vivaldi). Lea stjæler cykler 
 
 | | Tastatur | Gamepad |
 |---|---|---|
-| Gå / styr | WASD / pile | Venstre pind |
+| Gå / styr | WASD / pile (kan sættes til "følg figuren" under Indstillinger) | Venstre pind |
 | Træd i pedalerne / brems | W / S | RT (eller A) / LT |
 | Løb | Shift | B |
 | Stjæl, stig af, køb, gem | E (hold for lås) | Y |

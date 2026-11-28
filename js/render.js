@@ -26,12 +26,21 @@ STB.Renderer = class {
   setZoom(z) {
     this.zoom = STB.clamp(z, .7, STB.MAXZOOM);
     this.scale = this.base / this.zoom;
-    this.lw = Math.ceil(innerWidth / this.scale); this.lh = Math.ceil(innerHeight / this.scale);
+    this.lw = Math.ceil(innerWidth / this.scale) + 1; this.lh = Math.ceil(innerHeight / this.scale) + 1;
   }
   setWorld(w) { this.world = w; this.chunks.clear(); this.queue = []; }
   P(x, y, h = 0) {
     const k = 1 + h * STB.PERSP, P = STB.PPM;
     return [(x - this.cx) * P * k + this.lw / 2, (y - this.cy) * P * k + this.lh / 2];
+  }
+  // Verdenspunkt -> skærmpixel i fuld opløsning (med den glatte forskydning)
+  toScreen(x, y, h = 0) { const p = this.P(x, y, h); return [p[0] * this.scale - (this.fx || 0), p[1] * this.scale - (this.fy || 0)]; }
+  spriteScreen(img, x, y, ang, h = 0) {
+    if (!img) return;
+    const g = this.sctx, [sx, sy] = this.toScreen(x, y, h), sc = this.scale * (1 + h * STB.PERSP);
+    const qa = Math.round(ang / (Math.PI / 16)) * (Math.PI / 16);
+    g.save(); g.imageSmoothingEnabled = false; g.translate(sx, sy); g.rotate(qa); g.scale(sc, sc);
+    g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
   }
   toWorld(sx, sy) { return [(sx / this.scale - this.lw / 2) / STB.PPM + this.cx, (sy / this.scale - this.lh / 2) / STB.PPM + this.cy]; }
   viewBox(m = 0) {
@@ -260,10 +269,11 @@ STB.Renderer = class {
   draw(G) {
     this.setZoom(G.zoom || 1);
     const w = this.world, g = this.lctx, P = STB.PPM, C = STB.CHUNK;
-    // Kameraet låses til Leas pixel: hun og byen flytter sig i samme pixel-trin, så intet ryster.
-    const px = G.player.x, py = G.player.y;
-    this.cx = (Math.round(px * P) - Math.round((px - G.cam.x) * P)) / P;
-    this.cy = (Math.round(py * P) - Math.round((py - G.cam.y) * P)) / P;
+    // Glat rulning: tegn med kameraet snappet til pixelgitteret og forskyd det færdige billede
+    // med resten af en pixel, så byen glider jævnt i stedet for at hoppe 5 skærmpixels ad gangen.
+    this.cx = Math.floor(G.cam.x * P) / P; this.cy = Math.floor(G.cam.y * P) / P;
+    this.fx = (G.cam.x * P - Math.floor(G.cam.x * P)) * this.scale;
+    this.fy = (G.cam.y * P - Math.floor(G.cam.y * P)) * this.scale;
     const [vx0, vy0, vx1, vy1] = this.viewBox(4);
     g.fillStyle = '#3f7a36'; g.fillRect(0, 0, this.lw, this.lh);
     let missing = 0;
@@ -299,7 +309,12 @@ STB.Renderer = class {
     const fl = [];
     if (env.rain > 0) fl.push(`saturate(${1 - .45 * env.rain}) brightness(${1 - .12 * env.rain})`);
     s.filter = fl.length ? fl.join(' ') : 'none';
-    s.drawImage(this.low, 0, 0, this.lw, this.lh, 0, 0, this.lw * this.scale, this.lh * this.scale);
+    s.drawImage(this.low, 0, 0, this.lw, this.lh, -this.fx, -this.fy, this.lw * this.scale, this.lh * this.scale);
+    // Lea tegnes direkte på skærmen på sin præcise position, mørkere om natten
+    const br = (1 - env.night * .45) * (1 - .1 * env.rain);
+    if (br < .99) fl.push(`brightness(${br.toFixed(3)})`);
+    s.filter = fl.length ? fl.join(' ') : 'none';
+    G.drawPlayerSmooth(this);
     s.filter = 'none';
   }
   lighting(G, tall) {
