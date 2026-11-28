@@ -180,7 +180,7 @@ STB.World = class {
     let w = st.w;
     if (it.sv === 'parking_aisle') w = 4.5; else if (it.sv === 'driveway') w = 3;
     if (it.la && +it.la >= 3) w = Math.max(w, +it.la * 3.2);
-    const r = { cat: 'road', st, kind: it.k, w, pts: it.g, name: it.n, tunnel: !!it.tu, bridge: !!it.br, sv: it.sv };
+    const r = { cat: 'road', st, kind: it.k, w, pts: it.g, name: it.n, tunnel: !!it.tu, bridge: !!it.br, sv: it.sv, ow: !!it.ow };
     if (r.tunnel) return;
     this.roads.push(r);
     const bb = STB.bbox(it.g);
@@ -257,7 +257,7 @@ STB.World = class {
       let prev = id(g[0], g[1]);
       for (let i = 2; i < g.length; i += 2) {
         const cur = id(g[i], g[i + 1]);
-        if (cur !== prev) { nodes[prev].adj.push({ n: cur, r }); nodes[cur].adj.push({ n: prev, r }); }
+        if (cur !== prev) { nodes[prev].adj.push({ n: cur, r, f: true }); nodes[cur].adj.push({ n: prev, r, f: false }); }
         prev = cur;
       }
     }

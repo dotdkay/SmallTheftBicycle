@@ -50,7 +50,12 @@
         const hold = (q.get('hold') || '').split(',');
         const fake = { mx: 0, my: 0, steer: hold.includes('steer') ? .4 : 0, throttle: hold.includes('throttle') ? 1 : 0, brake: 0 };
         if (hold.includes('walk')) fake.mx = 1;
-        for (let i = 0; i < +q.get('sim') * 30; i++) { G.time += 1 / 30; G.update(1 / 30, fake); }
+        let overlaps = 0, checks = 0;
+        for (let i = 0; i < +q.get('sim') * 30; i++) {
+          G.time += 1 / 30; G.update(1 / 30, fake);
+          if (i % 10 === 0) for (let a = 0; a < G.cars.length; a++) for (let b = a + 1; b < G.cars.length; b++) { checks++; const A = G.cars[a], B = G.cars[b]; if (STB.dist(A.x, A.y, B.x, B.y) < 2.2) { const d = Math.abs(STB.angNorm(A.ang - B.ang)); overlaps++; G._ov = G._ov || { samme: 0, mod: 0, kryds: 0 }; G._ov[d < .6 ? 'samme' : d > 2.5 ? 'mod' : 'kryds']++; } }
+        }
+        console.log('TRAFIK biler oven i hinanden:', overlaps, 'af', checks, 'tjek', JSON.stringify(G._ov || {}));
         if (G.sms) console.log('SMS:', G.sms.text);
         console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length);
       }

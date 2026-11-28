@@ -58,7 +58,7 @@
     if (this.chase && G.wanted === 0) { // tilbage til normal patrulje
       this.chase = false; this.keep = false; this.dropped = false;
       const n = this.world.nearestNode(this.world.carGraph, this.x, this.y, 80);
-      if (n && n.adj.length) { this.a = n; this.edge = n.adj[0]; this.b = this.world.carGraph.nodes[this.edge.n]; this.t = 0; }
+      if (n && n.adj.length) this.startAt(n);
     }
     if (!this.chase) return baseUpdate.call(this, dt, G);
     const w = this.world;
