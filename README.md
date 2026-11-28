@@ -22,6 +22,21 @@ Et top-down open-world-spil til browseren (Chrome/Vivaldi). Lea stjæler cykler 
 | Indstillinger | O | via pausemenuen |
 | Konsol | ½ (til venstre for 1) | |
 
+## Historien
+
+Kæden sender Lea opgaver som sms (se dem igen på telefonen, T):
+
+1. Velkommen til Hillerød – stjæl en cykel og sælg den i Cykelkælderen
+2. Den gule racer – fra Frederiksborg Slot til Kongens Vænge på tid (belønning: boltsaks)
+3. Våde nætter i gågaden – to cykler i regnvejr (belønning: boldtræ)
+4. Betjentens cykel – stjæl en politicykel og ryst politiet af
+5. Toget til Allerød – S-toget med en racer eller elcykel til Kædens hæler
+6. Kædens indkøbsliste – to cykler i Allerød
+7. Kvikk Lunsj-jagten – tre gemte Kvikk Lunsj i Allerød
+8. **The Big Kvikk Lunsj Heist** – finalen
+
+Derudover: cyklister man kan hive af cyklen, vrede ejere, pølsevogne (liv), butikker (våben, cykler, ny frisure), Kvikk Lunsj gemt rundt omkring og radio på cyklen.
+
 ## Udvikling
 
 Ren HTML5/JavaScript uden byggeværktøjer. Åbn `index.html` direkte, eller server mappen.

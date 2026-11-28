@@ -109,6 +109,7 @@ STB.World = class {
     for (const a of areas) if (a.k === 'amenity:bicycle_parking') {
       const [x0, y0, x1, y1] = a.bb, horiz = (x1 - x0) > (y1 - y0);
       const len = horiz ? x1 - x0 : y1 - y0, n = Math.min(14, Math.max(2, Math.floor(len / 0.9)));
+      if (len > 40) continue; // urealistisk store arealer (fx klippet af kortkanten) springes over
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       for (let i = 0; i < n; i++) {
         const t = (i + .5) / n - .5;

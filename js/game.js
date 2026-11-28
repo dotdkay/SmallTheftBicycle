@@ -159,6 +159,7 @@ STB.Game = class {
     this.updateWanted(dt);
     this.updateMission(dt);
     this.updateKaeden(dt);
+    this.updateHotdogs();
     // kamera med lidt fremsyn i kørselsretningen
     // Kameraet sidder fast på Lea. Kun "fremsynet" (et stykke frem i kørselsretningen)
     // flytter sig, og det sker langsomt og blødt, så billedet ikke hele tiden retter ind.
@@ -630,6 +631,7 @@ STB.Game = class {
     }
     for (const b of this.bikes) if (!b.rider) b.draw(r);
     this.drawMissionStuff(r);
+    this.drawHotdogs(r);
     for (const p of this.peds) p.draw(r);
     for (const c of this.cyclists || []) c.draw(r);
     for (const c of this.cars) c.draw(r);
