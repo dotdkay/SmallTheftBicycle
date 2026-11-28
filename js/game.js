@@ -183,6 +183,7 @@ STB.Game = class {
       this.unread = (this.unread || 0) + 1;
     }
     if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
+    if (this.bigFlash) { this.bigFlash.t -= dt; if (this.bigFlash.t <= 0) this.bigFlash = null; }
     if (this.wantedFlash > 0) this.wantedFlash -= dt;
     this.autosaveT += dt; if (this.autosaveT > 30) { this.autosaveT = 0; this.save(true); }
     this.audio && this.audio.update(this, dt);
@@ -403,7 +404,7 @@ STB.Game = class {
   wasted() {
     const lost = Math.round(this.money * .15);
     this.money -= lost; this.wanted = 0; this.heat = 0;
-    this.showFlash('AV AV AV', `Lea vågner på hospitalet. -${STB.fmtKr(lost)}`, '#ff6060');
+    this.bigFlash = { text: 'AV AV AV', col: '#ff6060', t: 4, T: 4, sub: `Lea vågner på hospitalet. -${STB.fmtKr(lost)}` };
     if (this.player.bike) { this.player.bike.rider = null; this.player.bike = null; }
     const h = this.places.hospital; this.spawnPlayer(h.x, h.y); this.player.hp = 100; this.player.mode = 'foot';
     if (this.mission) this.failMission('Missionen gik i vasken.');
@@ -411,7 +412,7 @@ STB.Game = class {
   busted() {
     const lost = Math.round(this.money * .25);
     this.money -= lost; this.wanted = 0; this.heat = 0;
-    this.showFlash('ANHOLDT!', `Bøde: ${STB.fmtKr(lost)}. Næste gang, Lea!`, '#6fa8ff');
+    this.bigFlash = { text: 'ANHOLDT!', col: '#6fa8ff', t: 4, T: 4, sub: `Bøde: ${STB.fmtKr(lost)}. Næste gang, Lea!` };
     if (this.player.bike) { this.bikes = this.bikes.filter(b => b !== this.player.bike); this.player.bike = null; }
     const h = this.places.station; this.spawnPlayer(h.x, h.y); this.player.mode = 'foot';
     if (this.mission) this.failMission('Missionen gik i vasken.');

@@ -86,6 +86,22 @@ STB.HUD = class {
     const clock = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` + (G.env.rain > .5 ? '  REGN' : '');
     this.text(g, clock, W / 2, 7 * u, 5 * u, '#fff', 'center');
     if (G.worldName === 'allerod') this.text(g, 'ALLERØD', W / 2, 14 * u, 4 * u, '#9fd0ff', 'center');
+    // pil mod missionsmålet, når det er uden for skærmen
+    const tgt = G.mission && G.mission.target;
+    if (tgt && tgt.x !== undefined) {
+      const [tx, ty] = G.renderer.toScreen(tgt.x, tgt.y), m = 26 * u;
+      if (tx < m || ty < m || tx > W - m || ty > H - m) {
+        // pilen kredser om Lea, så den aldrig gemmer sig bag minikort eller sms
+        const [px, py] = G.renderer.toScreen(G.player.x, G.player.y), ang = Math.atan2(ty - py, tx - px);
+        const R = Math.min(W, H) * .3, ax = px + Math.cos(ang) * R, ay = py + Math.sin(ang) * R, pulse = 1 + Math.sin(G.time * 6) * .12;
+        g.save(); g.translate(ax, ay); g.rotate(ang); g.scale(pulse, pulse);
+        g.fillStyle = '#000'; g.beginPath(); g.moveTo(9 * u, 0); g.lineTo(-5 * u, -6 * u); g.lineTo(-2 * u, 0); g.lineTo(-5 * u, 6 * u); g.closePath(); g.fill();
+        g.fillStyle = '#ffe14d'; g.beginPath(); g.moveTo(7 * u, 0); g.lineTo(-4 * u, -4.5 * u); g.lineTo(-1.5 * u, 0); g.lineTo(-4 * u, 4.5 * u); g.closePath(); g.fill();
+        g.restore();
+        const dist = Math.round(STB.dist(G.player.x, G.player.y, tgt.x, tgt.y));
+        this.text(g, dist + ' M', ax - Math.cos(ang) * 14 * u, ay - Math.sin(ang) * 14 * u - 2 * u, 3 * u, '#ffe14d', 'center');
+      }
+    }
     // minikort
     this.minimap(g, u);
     // sms
@@ -100,7 +116,15 @@ STB.HUD = class {
       const lines = this.wrap(g, G.objective, Math.min(W * .6, 260 * u), 4 * u);
       lines.forEach((l, i) => this.text(g, l, W / 2, by - (lines.length - i) * 7 * u, 4 * u, '#ffe14d', 'center'));
     }
-    if (G.flash) {
+    if (G.bigFlash) { // stor skærm ved anholdelse / kørt ned
+      const F = G.bigFlash;
+      const a = Math.min(1, F.t, (F.T - F.t) * 3);
+      g.fillStyle = `rgba(0,0,0,${.55 * a})`; g.fillRect(0, 0, W, H);
+      g.fillStyle = F.col; g.globalAlpha = .25 * a; g.fillRect(0, H * .3 - 4 * u, W, 34 * u); g.globalAlpha = a;
+      this.text(g, F.text, W / 2, H * .3, 16 * u, F.col, 'center');
+      if (F.sub) this.text(g, F.sub, W / 2, H * .3 + 22 * u, 5 * u, '#fff', 'center');
+      g.globalAlpha = 1;
+    } else if (G.flash) {
       const a = Math.min(1, G.flash.t);
       g.globalAlpha = a; this.text(g, G.flash.text, W / 2, H * .3, 9 * u, G.flash.col || '#ffe14d', 'center'); if (G.flash.sub) this.text(g, G.flash.sub, W / 2, H * .3 + 14 * u, 5 * u, '#fff', 'center'); g.globalAlpha = 1;
     }

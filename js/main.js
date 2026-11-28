@@ -40,6 +40,8 @@
         console.log('MTEST', G.mission && G.mission.def.title, '|', G.objective);
         if (G.mission && G.mission.spots) { for (const s of G.mission.spots) { G.player.x = s.x; G.player.y = s.y; run(.2); } const h = G.places.hideout; G.player.x = h.x; G.player.y = h.y; run(.5); console.log('MTEST efter jagt:', G.missionIdx, G.objective); }
       }
+      if (q.has('dbgpil')) window.DBG_ARROW = 1;
+      if (q.has('anholdt')) { G.money = 400; G.busted(); }
       if (q.has('pølse')) { const s = G.hotdogStands()[0]; G.player.x = s.x + 1.5; G.player.y = s.y; G.player.hp = 50; G.input.state = { interactP: true }; G.updateHotdogs(); console.log('PØLSE liv', G.player.hp, 'penge', G.money, 'vogne', G.hotdogStands().length); G.input.state = {}; G.cam.x = s.x; G.cam.y = s.y; }
       if (q.has('heisttest')) {
         const none = { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 };
