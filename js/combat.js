@@ -41,9 +41,9 @@
           if (p.mode === 'foot' && pv < 8.5) G.arrestT += dt * 1.6;
         }
         if (Math.random() < dt * .08) this.talk(STB.pick(this.kind === 'guard' ? STB.LINES.guard : STB.LINES.cop));
-        if (G.wanted >= 3 && d > 3 && d < 16) {
+        if (G.wanted >= 4 && d > 3 && d < 16) {
           this.shootT -= dt;
-          if (this.shootT <= 0) { this.shootT = 1.2 + Math.random() * 1.2; G.fire(this, this.ang, { dmg: 7, spread: .18, speed: 55, range: 20 }, true); }
+          if (this.shootT <= 0) { this.shootT = 1.2 + Math.random() * 1.2; G.fire(this, this.ang, { dmg: 4, spread: .18, speed: 55, range: 20 }, true); }
         }
       }
     }
@@ -158,7 +158,9 @@
     if (this.wanted <= 0) return;
     const w = this.world, p = this.player;
     const chasing = this.cars.filter(c => c.police && c.chase).length;
-    if (chasing >= Math.min(4, this.wanted)) return;
+    if (chasing >= [0, 1, 1, 2, 2, 3][Math.min(5, this.wanted)]) return;
+    if (this.nextPoliceT && this.time < this.nextPoliceT) return;
+    this.nextPoliceT = this.time + 6;
     for (let k = 0; k < 6; k++) {
       const a = Math.random() * 7, d = 70 + Math.random() * 50;
       const n = w.nearestNode(w.carGraph, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 40);

@@ -347,7 +347,7 @@ STB.Game = class {
     return price;
   }
   crash(txt) {
-    const p = this.player; p.hp -= 8; p.stun = .8; this.bubble(p.x, p.y, txt);
+    const p = this.player; p.hp -= 4; p.stun = .8; this.bubble(p.x, p.y, txt);
     const b = p.bike; if (b) { b.rider = null; p.bike = null; p.mode = 'foot'; this.world.freeSpot(p.x, p.y, .35); }
     p.vx *= -.3; p.vy *= -.3; this.audio && this.audio.thud();
   }
@@ -444,7 +444,7 @@ STB.Game = class {
       if (d < 1.6) {
         const rel = Math.hypot(c.v * Math.cos(c.ang) - p.vx, c.v * Math.sin(c.ang) - p.vy);
         if (rel > 4 && p.stun <= 0) {
-          p.hp -= rel * 2.5; this.crash(STB.pick(['Av! Bilist!', 'Se dig dog for!', 'Ad, ad, ad!']));
+          p.hp -= Math.min(18, 4 + rel * .6); this.crash(STB.pick(['Av! Bilist!', 'Se dig dog for!', 'Ad, ad, ad!']));
           const k = .8; p.vx = Math.cos(c.ang) * c.v * k; p.vy = Math.sin(c.ang) * c.v * k;
         }
         const dx = p.x - c.x, dy = p.y - c.y, L = Math.hypot(dx, dy) || 1;
@@ -478,7 +478,7 @@ STB.Game = class {
     for (let i = 0; i < 6 && this.peds.length < pedTarget; i++) { const n = tryNode(w.pedGraph, 55); if (n) this.peds.push(new STB.Ped(w, n, Math.random)); }
     for (let i = 0; i < 4 && this.cars.length < carTarget; i++) {
       const n = tryNode(w.carGraph, 60);
-      if (n && !this.cars.some(c => STB.dist(c.x, c.y, n.x, n.y) < 12)) this.cars.push(new STB.Car(w, n, Math.random, Math.random() < .08 + this.wanted * .12));
+      if (n && !this.cars.some(c => STB.dist(c.x, c.y, n.x, n.y) < 12)) this.cars.push(new STB.Car(w, n, Math.random, Math.random() < (this.wanted ? .04 * this.wanted : .02)));
     }
     if (initial) for (let k = 0; k < 4; k++) this.spawn(false);
     // parkerede cykler ved cykelstativer

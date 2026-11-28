@@ -5,7 +5,7 @@
   const A = STB.Art, G = STB.Game.prototype;
   const near = (G, o, r) => o && STB.dist(G.player.x, G.player.y, o.x, o.y) < r;
   const onBike = (G, b) => G.player.mode === 'bike' && (!b || G.player.bike === b);
-  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const mmss = () => ''; // ingen tidsgrænser i missionerne
   const COLNAME = { '#20a060': 'grøn', '#c03030': 'rød', '#f5d90a': 'gul', '#3060c0': 'blå', '#111111': 'sort', '#e0e0e0': 'hvid', '#8a8a8a': 'grå', '#e67e22': 'orange', '#6a3d9a': 'lilla', '#2c3e50': 'mørkeblå' };
 
   // ---------- Steder ----------
@@ -154,7 +154,7 @@
         if (m.stage === 1) {
           if (G.cyclists.includes(m.thief)) {
             const d = STB.dist(G.player.x, G.player.y, m.thief.x, m.thief.y);
-            if (d > 260 || m.t > 120) return { fail: 'Tyven slap væk.' };
+            if (d > 400) return { fail: 'Tyven slap væk.' };
             m.target = m.thief; m.objective = `Fang tyven i den røde jakke! Kør ind i ham eller hiv ham af (E)  ${mmss(120 - m.t)}`;
             return;
           }
@@ -196,8 +196,8 @@
     },
     {
       id: 'r3', title: 'Rundt om Slotssøen', anyWorld: true, reward: 1500,
-      sms: 'Ringklokkernes hurtigste rytter har sat rekord rundt om Slotssøen: 2:30. Slå den, så de ved, hvem der er hurtigst. Du skal være på cykel. /K',
-      done: 'Ny rekord om Slotssøen. Hele Hillerød snakker om den pink lyn. /K',
+      sms: 'Ringklokkerne påstår, at ingen kan cykle rundt om Slotssøen gennem alle deres checkpoints. Vis dem det modsatte. Du skal være på cykel. /K',
+      done: 'Hele vejen rundt om Slotssøen. Hele Hillerød snakker om den pink lyn. /K',
       start(G, m) { m.i = 0; m.cps = null; m.go = false; },
       update(G, m) {
         if (needWorld(G, m, H)) return;
@@ -211,10 +211,9 @@
         if (!m.go) {
           m.target = m.cps[0]; m.objective = 'Kør til startstregen ved Slotssøen (på cykel)';
           G.missionPoints = [{ x: m.cps[0].x, y: m.cps[0].y, col: '#ffe14d' }];
-          if (near(G, m.cps[0], 6) && onBike(G)) { m.go = true; m.i = 1; m.t = 0; G.showFlash('KØR!', 'Slå 2:30', '#9fe0a0'); }
+          if (near(G, m.cps[0], 6) && onBike(G)) { m.go = true; m.i = 1; m.t = 0; G.showFlash('KØR!', 'Rundt om Slotssøen', '#9fe0a0'); }
           return;
         }
-        if (m.t > 150) return { fail: 'For langsomt. Rekorden står stadig.' };
         const r = runCheckpoints(G, m);
         m.objective = `Kør rundt om Slotssøen: checkpoint ${m.i}/${m.cps.length}  ${mmss(150 - m.t)}`;
         if (r) { G.flags.slotsoRecord = Math.min(G.flags.slotsoRecord || 999, Math.round(m.t)); return r; }
@@ -233,7 +232,6 @@
           if (near(G, G.places.pizza, 5)) { m.got = true; m.used = []; m.addr = STB.randomAddress(G, G.player, 200, 650); m.used.push(m.addr.name); m.t = 0; m.limit = 25 + STB.dist(G.player.x, G.player.y, m.addr.x, m.addr.y) / 6; G.showFlash('3 PIZZAER', 'Hurtigt, de bliver kolde!', '#ff8a6a'); }
           return;
         }
-        if (m.t > m.limit) return { fail: 'Pizzaen blev kold. Kunden ringer og brokker sig.' };
         m.target = m.addr; m.objective = `Pizza ${m.n + 1}/3 til ${m.addr.name}  ${mmss(m.limit - m.t)}`;
         if (near(G, m.addr, 5)) {
           m.n++; G.money += 100; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .7, text: '+100 DRIKKEPENGE' }); G.audio && G.audio.cash();
@@ -320,13 +318,12 @@
   STB.SIDEJOBS = [
     {
       id: 'bud', name: 'Cykelbud', col: '#4fc0ff', where: 'kiosk',
-      desc: 'Kør pakker ud til adresser i byen, på tid',
+      desc: 'Kør pakker ud til adresser i byen',
       start(G, s) { s.n = 0; s.used = []; s.next = () => { s.addr = STB.randomAddress(G, G.player, 180, 700, s.used); s.used.push(s.addr.name); s.t = 0; s.limit = 20 + STB.dist(G.player.x, G.player.y, s.addr.x, s.addr.y) / 6.5; }; s.next(); },
       update(G, s) {
-        if (s.t > s.limit) return { fail: `For sent. ${s.n} pakker leveret.`, pay: s.n * 150 };
         s.target = s.addr; s.objective = `Cykelbud: pakke ${s.n + 1}/4 til ${s.addr.name}  ${mmss(s.limit - s.t)}`;
         if (near(G, s.addr, 5)) {
-          const bonus = Math.round((s.limit - s.t) * 4); s.n++; G.money += 150 + bonus; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .8, text: `+${150 + bonus} KR` }); G.audio && G.audio.cash();
+          const bonus = 100; s.n++; G.money += 150 + bonus; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .8, text: `+${150 + bonus} KR` }); G.audio && G.audio.cash();
           if (s.n >= 4) return 'done'; s.next();
         }
       },
@@ -344,7 +341,6 @@
       },
       update(G, s) {
         if (!G.bikes.includes(s.bike)) return { fail: 'Cyklen er væk.' };
-        if (s.t > 240) return { fail: 'Kunden gad ikke vente længere.' };
         if (!onBike(G, s.bike)) { s.target = s.bike; s.objective = `Bestilling: stjæl en ${s.label} (se markering)  ${mmss(240 - s.t)}`; return; }
         s.target = G.places.fence; s.objective = `Bring ${s.label} hertil  ${mmss(240 - s.t)}`;
         if (near(G, G.places.fence, 5)) { const pay = s.bike.value * 2 + 300; G.bikes = G.bikes.filter(b => b !== s.bike); const p = G.player; p.bike = null; p.mode = 'foot'; p.vx = p.vy = 0; p.spd = 0; G.money += pay; G.showFlash('+' + STB.fmtKr(pay).toUpperCase(), 'Kunden er tilfreds', '#4fd06f'); return 'done'; }
@@ -353,7 +349,7 @@
     },
     {
       id: 'løb', name: 'Gadeløb', col: '#ff9040', where: 'race',
-      desc: 'Kør gennem alle checkpoints før tiden løber ud',
+      desc: 'Kør gennem alle checkpoints',
       start(G, s) {
         const r = STB.makeRoute(G, G.player, 1300, 7);
         if (!r) { s.cps = [G.places.station]; s.limit = 60; } else { s.cps = r.pts; s.limit = Math.round(r.len / 10.5) + 12; }
@@ -361,10 +357,9 @@
       },
       update(G, s) {
         if (G.player.mode !== 'bike') { s.objective = 'Gadeløb: hop på en cykel!'; }
-        if (s.t > s.limit) return { fail: 'Tiden løb ud.' };
         const r = runCheckpoints(G, s);
         if (G.player.mode === 'bike') s.objective = `Gadeløb: checkpoint ${s.i + (r ? 0 : 1)}/${s.cps.length}  ${mmss(s.limit - s.t)}`;
-        if (r) { const pay = 500 + Math.round((s.limit - s.t) * 15); G.money += pay; G.showFlash('VUNDET!', `+${STB.fmtKr(pay)}`, '#ff9040'); return 'done'; }
+        if (r) { const pay = 500 + 300; G.money += pay; G.showFlash('VUNDET!', `+${STB.fmtKr(pay)}`, '#ff9040'); return 'done'; }
       },
       reward: 0,
     },
@@ -421,12 +416,12 @@
 // ---------- Flere sidejob ----------
 (function () {
   const G = STB.Game.prototype, near = (G, o, r) => o && STB.dist(G.player.x, G.player.y, o.x, o.y) < r;
-  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const mmss = () => ''; // ingen tidsgrænser i missionerne
   const FARES = ['Kør bare stærkt, jeg skal nå en date!', 'Er det her en stjålen cykel?', 'Min mormor cykler hurtigere.', 'Uh, pas på bilen!', 'Skal vi ikke tage S-toget?', 'Jeg giver drikkepenge, hvis jeg overlever.'];
   STB.SIDEJOBS.push(
     {
       id: 'pant', name: 'Pantjagt', col: '#9fe0a0', where: 'pant',
-      desc: 'Saml tomme flasker til pant, før tiden løber ud',
+      desc: 'Saml tomme flasker til pant',
       start(G, s) {
         const w = G.world, nodes = w.pedGraph.nodes.filter(n => n.adj.length && STB.dist(n.x, n.y, G.player.x, G.player.y) < 160 && STB.dist(n.x, n.y, G.player.x, G.player.y) > 15);
         s.pts = []; for (let i = 0; i < 12 && nodes.length; i++) { const n = STB.pick(nodes), [x, y] = w.freeSpot(n.x + (Math.random() - .5) * 4, n.y + (Math.random() - .5) * 4, .3); s.pts.push({ x, y, col: '#9fe0a0' }); }
@@ -436,8 +431,7 @@
         for (const p of s.pts) if (!p.taken && near(G, p, 2)) { p.taken = true; s.got++; G.money += 3; G.fx.push({ type: 'pow', x: p.x, y: p.y, t: .5, text: '+3 KR PANT' }); G.audio && G.audio.pickup(); }
         const left = s.pts.filter(p => !p.taken);
         G.missionPoints = left;
-        if (!left.length) { const bonus = 300 + Math.round((90 - s.t) * 5); G.money += bonus; G.showFlash('ALLE FLASKER!', `Bonus +${STB.fmtKr(bonus)}`, '#9fe0a0'); return 'done'; }
-        if (s.t > 90) return { fail: `Tiden løb ud. ${s.got} flasker samlet.` };
+        if (!left.length) { const bonus = 300 + 0; G.money += bonus; G.showFlash('ALLE FLASKER!', `Bonus +${STB.fmtKr(bonus)}`, '#9fe0a0'); return 'done'; }
         left.sort((a, b) => STB.dist(G.player.x, G.player.y, a.x, a.y) - STB.dist(G.player.x, G.player.y, b.x, b.y));
         s.target = left[0]; s.objective = `Pantjagt: ${s.got}/${s.pts.length} flasker  ${mmss(90 - s.t)}`;
       },
@@ -460,11 +454,10 @@
           if (near(G, s.from, 5)) { s.stage = 1; s.to = STB.randomAddress(G, G.player, 250, 700, s.used); s.used.push(s.to.name); s.t = 0; s.limit = 25 + STB.dist(G.player.x, G.player.y, s.to.x, s.to.y) / 6; G.bubble(G.player.x, G.player.y, `Til ${s.to.name}, tak!`); }
           return;
         }
-        if (s.t > s.limit) return { fail: 'Passageren stod af i protest.', pay: s.n * 200 };
         if (Math.random() < .004) G.bubble(G.player.x, G.player.y, STB.pick(FARES), G.player);
         s.target = s.to; s.objective = `Cykeltaxa: kør passageren til ${s.to.name}  ${mmss(s.limit - s.t)}`;
         if (near(G, s.to, 5)) {
-          const pay = 200 + Math.round((s.limit - s.t) * 6); G.money += pay; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .8, text: `+${pay} KR` }); G.audio && G.audio.cash();
+          const pay = 200 + 100; G.money += pay; G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .8, text: `+${pay} KR` }); G.audio && G.audio.cash();
           s.n++; s.from = null; if (s.n >= 3) return 'done';
         }
       },
@@ -472,13 +465,11 @@
     },
     {
       id: 'flugt', name: 'Politiflugt', col: '#6fa8ff', where: 'police',
-      desc: 'Start med 3 stjerner og hold dig fri af politiet i 75 sekunder',
+      desc: 'Start med 3 stjerner og ryst politiet af',
       start(G, s) { G.addWanted(3, true); s.t = 0; G.bubble(G.player.x, G.player.y, 'Hey, betjent! Fang mig, hvis du kan!'); },
       update(G, s) {
-        s.target = null; s.objective = `Politiflugt: hold dig fri!  ${mmss(75 - s.t)}`;
-        if (s.wanted0 === undefined) s.wanted0 = true;
-        if (G.wanted < 2 && s.t < 75) G.addWanted(2, true);
-        if (s.t >= 75) { G.wanted = 0; G.heat = 0; G.money += 1500; G.showFlash('FRI!', '+1.500 kr for at narre politiet', '#6fa8ff'); return 'done'; }
+        s.target = null; s.objective = `Politiflugt: ryst politiet af (stjernerne skal væk)`;
+        if (G.wanted === 0 && s.t > 1) { G.wanted = 0; G.heat = 0; G.money += 1500; G.showFlash('FRI!', '+1.500 kr for at narre politiet', '#6fa8ff'); return 'done'; }
       },
       reward: 0,
     },
@@ -495,7 +486,7 @@
   const A = STB.Art, G = STB.Game.prototype;
   const near = (G, o, r) => o && STB.dist(G.player.x, G.player.y, o.x, o.y) < r;
   const onBike = (G, b) => G.player.mode === 'bike' && (!b || G.player.bike === b);
-  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const mmss = () => ''; // ingen tidsgrænser i missionerne
   const needWorld = (G, m, world) => { if (G.worldName !== world) { m.target = G.places.platform; m.objective = `Tag S-toget til ${world === 'hillerod' ? 'Hillerød' : 'Allerød'}`; return true; } return false; };
   const FAKE = { shirt: '#141418', hair: '#f2c94c', skin: '#e8b48a' };
   const baseFind = G.findPlaces;
@@ -517,7 +508,6 @@
         if (needWorld(G, m, 'hillerod')) return;
         if (!onBike(G)) { m.target = null; m.objective = 'Skaf dig en cykel til ruten (hop på en cykel)'; return; }
         if (!m.cps) { const r = STB.makeRoute(G, G.player, 1500, 6); m.cps = r ? r.pts : [G.places.station]; m.limit = r ? Math.round(r.len / 10) + 15 : 60; m.t = 0; G.showFlash('KØR!', 'Seks kunder venter', '#ff8a6a'); }
-        if (m.t > m.limit) return { fail: 'For sent. De falske Kvikk Lunsj kom først.' };
         const cp = m.cps[m.i]; G.missionPoints = m.cps.slice(m.i).map((c, k) => ({ x: c.x, y: c.y, col: k ? '#ffffff' : '#ffe14d' }));
         if (near(G, cp, 6)) { m.i++; G.audio && G.audio.pickup(); G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .6, text: `KUNDE ${m.i}/${m.cps.length}` }); }
         if (m.i >= m.cps.length) { G.missionPoints = null; return 'done'; }
@@ -539,7 +529,7 @@
           G.cyclists.push(c); m.fake = c; m.stage = 1; m.t = 0;
         }
         if (G.cyclists.includes(m.fake)) {
-          if (m.t > 150 || STB.dist(G.player.x, G.player.y, m.fake.x, m.fake.y) > 320) return { fail: 'Den falske Kæde slap væk.' };
+          if (STB.dist(G.player.x, G.player.y, m.fake.x, m.fake.y) > 400) return { fail: 'Den falske Kæde slap væk.' };
           m.target = m.fake; m.objective = `Fang den falske Kæde (sort hættetrøje, gul elcykel)  ${mmss(150 - m.t)}`;
           return;
         }

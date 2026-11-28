@@ -27,15 +27,14 @@
     },
     {
       id: 'm2', title: 'Den gule racer', world: 'hillerod', reward: 600,
-      sms: 'En turist har stillet en gul racercykel ved Frederiksborg Slot. Den skal hjem til dig i Kongens Vænge inden 5 minutter. Du får min gamle boltsaks for ulejligheden. /K',
+      sms: 'En turist har stillet en gul racercykel ved Frederiksborg Slot. Den skal hjem til dig i Kongens Vænge. Du får min gamle boltsaks for ulejligheden. /K',
       done: 'Boltsaksen er din. Den klipper låse på et øjeblik, og den gør også ondt. /K',
       start(G, m) { m.bike = placeBike(G, G.places.slot, 'racer', '#f5d90a', true); m.objective = 'Find den gule racer ved Frederiksborg Slot'; },
       update(G, m) {
         const left = timeLeft(m, 300);
-        if (left <= 0) return { fail: 'For sent! Turisten er kommet tilbage.' };
         if (!G.bikes.includes(m.bike)) return { fail: 'Den gule racer er væk.' };
-        if (!onBike(G, m.bike)) { m.target = m.bike; m.objective = `Find den gule racer ved Slottet  ${mmss(left)}`; return; }
-        m.target = G.places.home; m.objective = `Kør racercyklen hjem til Kongens Vænge  ${mmss(left)}`;
+        if (!onBike(G, m.bike)) { m.target = m.bike; m.objective = `Find den gule racer ved Slottet  `; return; }
+        m.target = G.places.home; m.objective = `Kør racercyklen hjem til Kongens Vænge  `;
         if (near(G, G.places.home, 6)) { G.player.bike.mine = true; return 'done'; }
       },
       finish(G) { if (!G.weapons.includes('cutter')) G.weapons.push('cutter'); },

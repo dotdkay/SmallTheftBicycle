@@ -315,6 +315,20 @@ STB.Renderer = class {
     if (br < .99) fl.push(`brightness(${br.toFixed(3)})`);
     s.filter = fl.length ? fl.join(' ') : 'none';
     G.drawPlayerSmooth(this);
+    // Trækroner der dækker Lea tegnes igen oven på hende, så hun forsvinder ind under dem
+    const pl = G.player, cover = tall.filter(o => o.type === 'tree' && Math.hypot(o.x - pl.x, o.y - pl.y) < o.r + 1.2);
+    if (cover.length) {
+      if (!this.over) { this.over = document.createElement('canvas'); this.octx = this.over.getContext('2d'); }
+      if (this.over.width !== this.low.width || this.over.height !== this.low.height) { this.over.width = this.low.width; this.over.height = this.low.height; }
+      const oc = this.octx, keep = this.lctx;
+      oc.imageSmoothingEnabled = false; oc.clearRect(0, 0, this.lw, this.lh);
+      this.lctx = oc; for (const t of cover) this.drawTree(t); this.lctx = keep;
+      const nb = (1 - env.night * .72) * (1 - .12 * env.rain), f2 = [];
+      if (env.rain > 0) f2.push(`saturate(${1 - .45 * env.rain})`);
+      if (nb < .99) f2.push(`brightness(${nb.toFixed(3)})`);
+      s.filter = f2.length ? f2.join(' ') : 'none';
+      s.drawImage(this.over, 0, 0, this.lw, this.lh, -this.fx, -this.fy, this.lw * this.scale, this.lh * this.scale);
+    }
     s.filter = 'none';
   }
   lighting(G, tall) {
