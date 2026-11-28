@@ -112,6 +112,7 @@ STB.Game = class {
     const raw = (t - this.last) / 1000, dt = STB.clamp(raw, 0, .1); this.last = t;
     if (raw > 0) this.fps = (this.fps || 60) * .95 + (1 / raw) * .05;
     const inp = this.input.poll();
+    if (this.autoDrive && this.player) { if (this.player.mode === 'foot') { const b = this.nearestBike(40); if (b) { b.locked = false; this.mount(b); } } Object.assign(inp, { throttle: 1, steer: Math.sin(this.time * .7) * .6 }); }
     if (this.state === 'menu') this.menuInput(inp);
     else if (this.state === 'pause') this.pauseInput(inp);
     else if (this.state === 'play' && !(this.ui && this.ui.open)) {
@@ -152,7 +153,11 @@ STB.Game = class {
     this.updateWanted(dt);
     this.updateMission(dt);
     // kamera med lidt fremsyn i kørselsretningen
-    const p = this.player, lead = p.mode === 'bike' ? .8 : .3;
+    const p = this.player, lead = p.mode === 'bike' ? .55 : .25;
+    // zoom: auto zoomer ud med farten, så man kan se hvad der kommer
+    const zs = STB.settings.zoom, spd = Math.hypot(p.vx, p.vy);
+    const zt = zs === 'tæt' ? .85 : zs === 'normal' ? 1 : zs === 'langt' ? 1.45 : 1 + .4 * STB.smooth(4, 24, spd);
+    this.zoom = (this.zoom || zt) + (zt - (this.zoom || zt)) * Math.min(1, dt * 1.2);
     const tx = p.x + p.vx * lead, ty = p.y + p.vy * lead;
     this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 6);
     // timere
@@ -193,7 +198,7 @@ STB.Game = class {
     if (p.mode === 'foot') {
       let mx = inp.mx, my = inp.my; const m = Math.hypot(mx, my);
       if (m > 1) { mx /= m; my /= m; }
-      const sp = inp.sprint ? 8.8 : 5.4;
+      const sp = inp.sprint ? 11 : 6.8;
       p.vx = mx * sp; p.vy = my * sp;
       if (m > .1) { p.ang = Math.atan2(my, mx); p.anim += dt * sp * 2.2; }
       this.move(p, p.vx * dt, p.vy * dt, .35);
@@ -207,7 +212,7 @@ STB.Game = class {
       const fwd = p.vx * Math.cos(p.ang) + p.vy * Math.sin(p.ang);
       let speed = fwd;
       if (inp.throttle > 0) speed += sp.acc * inp.throttle * dt * (1 - Math.max(0, speed) / sp.max);
-      if (inp.brake > 0) speed -= (speed > .2 ? 9 : 2.5) * inp.brake * dt;
+      if (inp.brake > 0) speed -= (speed > .2 ? 18 : 3.5) * inp.brake * dt;
       speed -= Math.sign(speed) * .5 * dt;
       speed = STB.clamp(speed, -2, sp.max);
       const turn = sp.turn * (1 - .35 * Math.abs(speed) / sp.max) * STB.clamp(Math.abs(speed) / 1.5, 0, 1);
@@ -218,7 +223,7 @@ STB.Game = class {
       v = Math.hypot(p.vx, p.vy);
       const hit = !this.move(p, p.vx * dt, p.vy * dt, .5);
       if (hit) {
-        if (v > 11.5) { this.crash('Av! Lige ind i muren.'); return; }
+        if (v > 16) { this.crash('Av! Lige ind i muren.'); return; }
         p.vx *= -.25; p.vy *= -.25;
       }
       p.anim += dt * v * 1.5;
@@ -379,7 +384,7 @@ STB.Game = class {
     for (const ped of [...this.peds, ...this.cops]) {
       const d = STB.dist(ped.x, ped.y, p.x, p.y);
       if (d < .9 && ped.state !== 'down') {
-        if (p.mode === 'bike' && v > 6) {
+        if (p.mode === 'bike' && v > 8) {
           ped.state = 'down'; ped.timer = 3; ped.hp -= v * 2; ped.talk(STB.pick(ped.cop ? ['Av! Det er vold mod tjenestemand!'] : STB.LINES.hit));
           if (ped.cop) this.addWanted(1, true);
           p.vx *= .6; p.vy *= .6; this.audio && this.audio.thud(); this.witnessCheck(1, 1, ped);

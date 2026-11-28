@@ -3,6 +3,7 @@
 STB.PPM = 6;          // pixels pr. meter i lav opløsning
 STB.CHUNK = 128;      // meter pr. jord-chunk
 STB.PERSP = 0.012;    // perspektiv pr. meter højde
+STB.MAXZOOM = 1.6;    // hvor langt kameraet højst kan zoome ud
 
 STB.Renderer = class {
   constructor(screen) {
@@ -13,13 +14,19 @@ STB.Renderer = class {
     this.resize();
     addEventListener('resize', () => this.resize());
   }
+  // Grundzoom: ca. 210 pixels i højden (tæt på, figurerne er store). Zoom > 1 = længere ude.
   resize() {
-    const s = Math.max(2, Math.round(innerHeight / 260));
-    this.scale = s;
-    this.lw = Math.ceil(innerWidth / s); this.lh = Math.ceil(innerHeight / s);
-    this.low.width = this.lw; this.low.height = this.lh;
+    this.base = Math.max(2, Math.round(innerHeight / 210));
+    this.low.width = Math.ceil(innerWidth / this.base * STB.MAXZOOM) + 2;
+    this.low.height = Math.ceil(innerHeight / this.base * STB.MAXZOOM) + 2;
     this.screen.width = innerWidth; this.screen.height = innerHeight;
     this.lctx.imageSmoothingEnabled = false;
+    this.setZoom(this.zoom || 1);
+  }
+  setZoom(z) {
+    this.zoom = STB.clamp(z, .7, STB.MAXZOOM);
+    this.scale = this.base / this.zoom;
+    this.lw = Math.ceil(innerWidth / this.scale); this.lh = Math.ceil(innerHeight / this.scale);
   }
   setWorld(w) { this.world = w; this.chunks.clear(); this.queue = []; }
   P(x, y, h = 0) {
@@ -251,6 +258,7 @@ STB.Renderer = class {
 
   // ---------- Hele billedet ----------
   draw(G) {
+    this.setZoom(G.zoom || 1);
     const w = this.world, g = this.lctx, P = STB.PPM, C = STB.CHUNK;
     // Kameraet låses til Leas pixel: hun og byen flytter sig i samme pixel-trin, så intet ryster.
     const px = G.player.x, py = G.player.y;
@@ -291,7 +299,7 @@ STB.Renderer = class {
     const fl = [];
     if (env.rain > 0) fl.push(`saturate(${1 - .45 * env.rain}) brightness(${1 - .12 * env.rain})`);
     s.filter = fl.length ? fl.join(' ') : 'none';
-    s.drawImage(this.low, 0, 0, this.lw * this.scale, this.lh * this.scale);
+    s.drawImage(this.low, 0, 0, this.lw, this.lh, 0, 0, this.lw * this.scale, this.lh * this.scale);
     s.filter = 'none';
   }
   lighting(G, tall) {

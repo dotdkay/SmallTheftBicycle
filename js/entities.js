@@ -34,7 +34,7 @@
       this.frames = [0, 1, 2, 3].map(f => cached(`p${this.shirt}${this.hair}${this.skin}${f}`, () => A.person({ shirt: this.shirt, hair: this.hair, skin: this.skin, frame: f, pony: rnd() < .3 })));
       this.down = cached(`pd${this.shirt}${this.hair}`, () => A.personDown({ shirt: this.shirt, hair: this.hair }));
       this.a = node; const e = STB.pick(node.adj, rnd()); this.b = world.pedGraph.nodes[e.n]; this.edge = e;
-      this.t = rnd(); this.side = rnd() < .5 ? -1 : 1; this.speed = 1.9 + rnd() * .8;
+      this.t = rnd(); this.side = rnd() < .5 ? -1 : 1; this.speed = 2.4 + rnd() * 1.1;
       this.state = 'walk'; this.timer = 0; this.hp = 30; this.anim = rnd() * 4; this.say = null; this.sayT = 0;
       this.place();
     }
@@ -51,7 +51,7 @@
       if (this.state === 'flee') {
         this.timer -= dt;
         const p = G.player, dx = this.x - p.x, dy = this.y - p.y, L = Math.hypot(dx, dy) || 1;
-        const sp = 6.8 * dt; let nx = this.x + dx / L * sp, ny = this.y + dy / L * sp;
+        const sp = 8.5 * dt; let nx = this.x + dx / L * sp, ny = this.y + dy / L * sp;
         if (!this.world.blocked(nx, ny, .3)) { this.x = nx; this.y = ny; } else if (!this.world.blocked(nx, this.y, .3)) this.x = nx; else if (!this.world.blocked(this.x, ny, .3)) this.y = ny;
         this.ang = Math.atan2(dy, dx); this.anim += dt * 10;
         if (this.timer <= 0) { // tilbage på fortovet
@@ -102,16 +102,16 @@
       else { this.x += (this.tx - this.x) * .25; this.y += (this.ty - this.y) * .25; this.ang += STB.angNorm(ta - this.ang) * .2; }
     }
     update(dt, G) {
-      const k = this.edge.r.kind, maxV = k === 'service' ? 8 : k === 'residential' || k === 'living_street' ? 12.5 : 17;
+      const k = this.edge.r.kind, maxV = k === 'service' ? 10 : k === 'residential' || k === 'living_street' ? 16 : 23;
       // bremser for ting foran
       let blockedAhead = false;
       const fx = Math.cos(this.ang), fy = Math.sin(this.ang);
-      const check = (ox, oy, rad) => { const dx = ox - this.x, dy = oy - this.y, f = dx * fx + dy * fy, s = Math.abs(-dx * fy + dy * fx); return f > 0 && f < 11 && s < rad; };
+      const check = (ox, oy, rad) => { const dx = ox - this.x, dy = oy - this.y, f = dx * fx + dy * fy, s = Math.abs(-dx * fy + dy * fx); return f > 0 && f < 14 && s < rad; };
       if (check(G.player.x, G.player.y, 1.8)) blockedAhead = true;
       for (const c of G.cars) if (c !== this && check(c.x, c.y, 1.6)) { blockedAhead = true; break; }
       if (!blockedAhead) for (const p of G.peds) if (p.state !== 'down' && check(p.x, p.y, 1.2)) { blockedAhead = true; break; }
       const target = blockedAhead ? 0 : maxV;
-      this.v += STB.clamp(target - this.v, -18 * dt, 7 * dt);
+      this.v += STB.clamp(target - this.v, -24 * dt, 10 * dt);
       if (blockedAhead && this.v < .5 && check(G.player.x, G.player.y, 1.8)) { this.honk += dt; if (this.honk > 1.5) { this.honk = -4; G.audio && G.audio.honk(this); G.bubble(this.x, this.y, STB.pick(['Flyt dig!', 'Hallo hallo!', 'Kør nu, for pokker!'])); } }
       this.t += this.v * dt / (this.L || 1);
       while (this.t >= 1) {

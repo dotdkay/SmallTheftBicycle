@@ -33,6 +33,16 @@
       if (q.get('mission')) G.missionIdx = +q.get('mission');
       if (q.has('tog')) { G.money += 24; G.takeTrain(); }
       if (q.has('indst')) G.ui.toggle('settings');
+      // ?fpstest: Lea kører selv rundt i 8 sek. i realtid, og billedraten logges
+      if (q.has('fpstest')) {
+        G.autoDrive = true; const frames = []; let last = performance.now();
+        const tick = () => { const n = performance.now(); frames.push(n - last); last = n; if (frames.length < 2000) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+        setTimeout(() => {
+          const f = frames.slice(30).sort((a, b) => a - b), avg = f.reduce((a, b) => a + b, 0) / f.length;
+          console.log('FPSTEST gns', (1000 / avg).toFixed(1), 'fps · median', (1000 / f[f.length >> 1]).toFixed(1), '· værste 5%', (1000 / f[Math.floor(f.length * .95)]).toFixed(1), 'fps · tegnetid', G.renderMs.toFixed(1), 'ms · billeder', f.length, '· zoom', G.zoom.toFixed(2));
+        }, 8000);
+      }
       if (q.get('kon')) { G.ui.toggle('console'); q.get('kon').split(';').forEach(c => G.ui.run(c)); }
       G.updateEnv(0);
       // ?sim=10&hold=throttle,steer  kører spillet frem N sekunder (til test)
