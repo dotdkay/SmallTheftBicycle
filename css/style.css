@@ -50,3 +50,7 @@ button:hover, button:focus-visible { background: var(--pink); color: #000; outli
 .msg .from span { opacity: .6; font-size: 8px; }
 .empty { opacity: .7; }
 .phonebody .hint { color: #9aa0ad; font-size: 12px; text-align: center; margin: 10px 0 0; font-family: system-ui; }
+#credits { z-index: 40; }
+.creditspanel h1 span { color: #ff8a6a; }
+.creditspanel .roll p { margin: 10px 0; font-size: 15px; }
+.creditspanel .roll b { color: var(--yellow); }

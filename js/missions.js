@@ -87,10 +87,110 @@
       },
     },
     {
-      id: 'm6', title: 'The Big Kvikk Lunsj Heist', anyWorld: true, reward: 10000, from: 'KÆDEN',
-      sms: 'Lea. Det store kup. Kommer i næste version af spillet. Indtil da: find Kvikk Lunsj og giv dem til mig i kolonihavehuset i Allerød. /K',
-      start(G, m) { m.objective = 'THE BIG KVIKK LUNSJ HEIST kommer snart. Find Kvikk Lunsj imens!'; },
-      update(G, m) { if (m.t > 15) m.objective = null; },
+      id: 'm6', title: 'Kædens indkøbsliste', anyWorld: true, reward: 1500,
+      sms: 'Allerød er tørlagt for cykler. Stjæl to cykler heroppe og sælg dem til min hæler ved stationen. Han betaler dobbelt, som du ved. /K',
+      done: 'Fint. Allerød lærer dig hurtigt at kende. Næste opgave er mere... chokoladeagtig. /K',
+      start(G, m) { m.count = 0; },
+      update(G, m) {
+        if (G.worldName !== 'allerod') { m.target = G.places.platform; m.objective = 'Tag S-toget til Allerød'; return; }
+        const p = G.player;
+        if (onBike(G) && p.bike.stolen && !p.bike.mine) {
+          m.target = G.places.fence; m.objective = `Sælg cyklen til hæleren ved Allerød Station (${m.count}/2)`;
+          if (near(G, G.places.fence, 5)) { G.sellBike(); m.count++; if (m.count >= 2) return 'done'; }
+          return;
+        }
+        m.target = null; m.objective = `Stjæl en cykel i Allerød (${m.count}/2)`;
+      },
+    },
+    {
+      id: 'm7', title: 'Kvikk Lunsj-jagten', anyWorld: true, reward: 2000,
+      sms: 'Jeg har gemt tre Kvikk Lunsj rundt om i Allerød, bare for at teste dig. Find dem og bring dem til mit kolonihavehus. Spis dem IKKE. /K',
+      done: 'Alle tre. Uspist. Du er klar, Lea. I nat sker det... /K',
+      start(G, m) { m.got = 0; m.spots = null; },
+      update(G, m) {
+        if (G.worldName !== 'allerod') { m.target = G.places.platform; m.objective = 'Tag S-toget til Allerød'; return; }
+        if (!m.spots) {
+          const w = G.world, nodes = w.pedGraph.nodes.filter(n => n.adj.length), h = G.places.hideout, r = STB.rng(31);
+          m.spots = [];
+          let tries = 0;
+          while (m.spots.length < 3 && tries++ < 5000) {
+            const n = nodes[Math.floor(r() * nodes.length)], d = STB.dist(n.x, n.y, h.x, h.y);
+            if (tries < 4000 && (d < 120 || d > 600 || m.spots.some(s => STB.dist(s.x, s.y, n.x, n.y) < 150))) continue;
+            const [x, y] = w.freeSpot(n.x + 1, n.y + 1, .4); m.spots.push({ x, y });
+          }
+        }
+        const p = G.player;
+        for (const s of m.spots) if (!s.taken && STB.dist(p.x, p.y, s.x, s.y) < 2) { s.taken = true; m.got++; G.showFlash('KVIKK LUNSJ!', `${m.got}/3 til Kæden`, '#ff8a6a'); G.audio && G.audio.pickup(); }
+        G.missionPickups = m.spots.filter(s => !s.taken);
+        if (m.got < 3) {
+          const left = m.spots.filter(s => !s.taken);
+          left.sort((a, b) => STB.dist(p.x, p.y, a.x, a.y) - STB.dist(p.x, p.y, b.x, b.y));
+          m.target = left[0]; m.objective = `Find Kædens Kvikk Lunsj (${m.got}/3) – se de orange prikker på kortet`; return;
+        }
+        G.missionPickups = null;
+        m.target = G.places.hideout; m.objective = 'Bring de tre Kvikk Lunsj til Kædens kolonihavehus';
+        if (near(G, G.places.hideout, 4)) return 'done';
+      },
+      cleanup(G) { G.missionPickups = null; },
+    },
+    {
+      id: 'm8', title: 'The Big Kvikk Lunsj Heist', anyWorld: true, reward: 10000,
+      sms: 'Lea. Kl. 23 i nat holder lastbilen med HELE Allerøds Kvikk Lunsj-forsyning ved lageret bag supermarkedet. Mød mig i kolonihavehuset. Kom alene. /K',
+      done: 'Vi gjorde det, Lea. 400 kasser. Allerød har aldrig set noget lignende. Du er en legende. /K',
+      start(G, m) { m.stage = 0; m.boxes = []; m.got = 0; },
+      update(G, m, dt) {
+        const p = G.player, w = G.world;
+        if (G.worldName !== 'allerod') { m.target = G.places.platform; m.objective = 'Tag S-toget til Allerød og mød Kæden'; return; }
+        if (m.stage === 0) {
+          m.target = G.places.hideout; m.objective = 'Mød Kæden i kolonihavehuset';
+          if (near(G, G.places.hideout, 6)) {
+            m.stage = 1; G.clock = 22.75; m.env = { rain: 1 };
+            G.kaedenSay(['Der er du. Lige til tiden.', 'Ladcyklen står klar. Den kan tage alle kasserne.', 'Lageret ligger bag supermarkedet ved stationen. Gå efter døren.', 'Og Lea... ingen smagsprøver.']);
+            m.bike = placeBike(G, G.places.hideout, 'cargo', '#ff3fa0', false); m.bike.mine = true;
+          }
+          return;
+        }
+        if (!G.bikes.includes(m.bike) && m.stage < 5) return { fail: 'Ladcyklen er væk. Uden den kan vi ikke bære kasserne.' };
+        if (m.stage === 1) {
+          if (!onBike(G, m.bike)) { m.target = m.bike; m.objective = 'Hop på den pink ladcykel'; return; }
+          m.stage = 2;
+        }
+        if (m.stage === 2) {
+          m.target = G.places.heist; m.objective = 'Kør ladcyklen til lageret bag supermarkedet';
+          if (near(G, G.places.heist, 7)) { m.stage = 3; m.door = 0; G.sendSms('KÆDEN', 'Stil cyklen og bryd døren op. Hurtigt. /K', 6); }
+          return;
+        }
+        if (m.stage === 3) {
+          m.target = G.places.heist;
+          if (p.mode === 'bike') { m.objective = 'Stig af (E) og bryd lagerdøren op'; return; }
+          const need = G.weapons.includes('cutter') ? 2.2 : 5;
+          if (near(G, G.places.heist, 3)) {
+            G.prompt = 'Hold E: Bryd lagerdøren op';
+            if (G.input.state.interact) { m.door += dt; G.progress = m.door / need; if (Math.random() < dt * 4) G.audio && G.audio.lock(true); }
+            if (m.door >= need) {
+              m.stage = 4; G.addWanted(3, true); G.showFlash('ALARM!', 'Saml kasserne og stik af!', '#ff6060');
+              for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3, [x, y] = w.freeSpot(G.places.heist.x + Math.cos(a) * 9, G.places.heist.y + Math.sin(a) * 9, .5); m.boxes.push({ x, y }); }
+              for (let i = 0; i < 3; i++) { const [x, y] = w.freeSpot(G.places.heist.x + 14 - i * 3, G.places.heist.y - 12, .4); G.cops.push(new STB.Cop(x, y, 'guard')); }
+            }
+          } else m.objective = 'Gå hen til lagerdøren';
+          if (m.stage === 3) m.objective = 'Bryd lagerdøren op';
+          return;
+        }
+        if (m.stage === 4) {
+          for (const b of m.boxes) if (!b.taken && STB.dist(p.x, p.y, b.x, b.y) < 1.8) { b.taken = true; m.got++; G.audio && G.audio.pickup(); G.fx.push({ type: 'pow', x: b.x, y: b.y, t: .6, text: m.got + '/5' }); }
+          G.missionBoxes = m.boxes.filter(b => !b.taken);
+          if (m.got < 5) { const left = G.missionBoxes.slice().sort((a, b) => STB.dist(p.x, p.y, a.x, a.y) - STB.dist(p.x, p.y, b.x, b.y)); m.target = left[0]; m.objective = `Saml Kvikk Lunsj-kasserne (${m.got}/5)`; return; }
+          G.missionBoxes = null; m.stage = 5;
+        }
+        if (m.stage === 5) {
+          if (!onBike(G, m.bike)) { m.target = m.bike; m.objective = 'Læs kasserne på ladcyklen (hop på den)'; return; }
+          m.bike.loaded = true;
+          if (G.wanted > 0) { m.target = null; m.objective = 'Ryst politiet af med ladcyklen!'; return; }
+          m.target = G.places.hideout; m.objective = 'Kør kasserne hjem til Kæden';
+          if (near(G, G.places.hideout, 6)) { G.kaedenSay(['400 kasser Kvikk Lunsj...', 'Lea, du er en legende.', 'Allerød vil tale om denne nat i årevis.']); G.showCredits(); return 'done'; }
+        }
+      },
+      cleanup(G) { G.missionBoxes = null; },
     },
   ];
 })();

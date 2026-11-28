@@ -127,7 +127,7 @@ STB.HUD = class {
     g.drawImage(this.mini, cx - p.x / S * z, cy - p.y / S * z, this.mini.width * z, this.mini.height * z);
     const toM = (x, y) => [cx + (x - p.x) / S * z, cy + (y - p.y) / S * z];
     for (const c of G.cars) if (c.police) { const [x, y] = toM(c.x, c.y); g.fillStyle = Math.floor(G.time * 4) % 2 ? '#ff3030' : '#3060ff'; g.fillRect(x - u, y - u, 2 * u, 2 * u); }
-    for (const m of G.markers) {
+    for (const m of G.markers.concat(G.extraMarkers ? G.extraMarkers() : [])) {
       let [x, y] = toM(m.x, m.y); const d = Math.hypot(x - cx, y - cy);
       if (d > R - 3 * u) { x = cx + (x - cx) / d * (R - 3 * u); y = cy + (y - cy) / d * (R - 3 * u); }
       g.fillStyle = '#000'; g.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); g.fillStyle = m.col || '#ffe14d'; g.fillRect(x - 1.5 * u, y - 1.5 * u, 3 * u, 3 * u);
@@ -148,7 +148,7 @@ STB.HUD = class {
     g.imageSmoothingEnabled = true; g.drawImage(m, x0, y0, m.width * sc, m.height * sc); g.imageSmoothingEnabled = false;
     const S = this.miniScale, toM = (x, y) => [x0 + x / S * sc, y0 + y / S * sc];
     for (const pz of G.mapLabels()) { const [x, y] = toM(pz.x, pz.y); this.text(g, pz.name, x, y, 3 * u, '#fff', 'center'); }
-    for (const mk of G.markers) { const [x, y] = toM(mk.x, mk.y); g.fillStyle = mk.col || '#ffe14d'; g.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u); }
+    for (const mk of G.markers.concat(G.extraMarkers ? G.extraMarkers() : [])) { const [x, y] = toM(mk.x, mk.y); g.fillStyle = mk.col || '#ffe14d'; g.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u); }
     const [px, py] = toM(G.player.x, G.player.y);
     g.fillStyle = Math.floor(G.time * 3) % 2 ? '#ff3fa0' : '#fff'; g.beginPath(); g.arc(px, py, 4 * u, 0, 7); g.fill();
     this.text(g, G.worldName === 'allerod' ? 'ALLERØD' : 'HILLERØD', W / 2, 8 * u, 7 * u, '#ffe14d', 'center');

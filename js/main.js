@@ -33,6 +33,29 @@
       if (q.get('mission')) G.missionIdx = +q.get('mission');
       if (q.has('tog')) { G.money += 24; G.takeTrain(); }
       if (q.has('indst')) G.ui.toggle('settings');
+      // ?heisttest: kører finalen igennem trin for trin og logger undervejs
+      if (q.get('mtest')) {
+        const none = { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }, run = s => { for (let i = 0; i < s * 30; i++) { G.input.state = none; G.time += 1 / 30; G.update(1 / 30, none); } };
+        G.flags.allerod = true; G.money += 24; G.takeTrain(); G.missionIdx = +q.get('mtest'); G.mission = null; G.queueMission(.1); run(1);
+        console.log('MTEST', G.mission && G.mission.def.title, '|', G.objective);
+        if (G.mission && G.mission.spots) { for (const s of G.mission.spots) { G.player.x = s.x; G.player.y = s.y; run(.2); } const h = G.places.hideout; G.player.x = h.x; G.player.y = h.y; run(.5); console.log('MTEST efter jagt:', G.missionIdx, G.objective); }
+      }
+      if (q.has('heisttest')) {
+        const none = { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 };
+        const run = (s, inp = none) => { for (let i = 0; i < s * 30; i++) { G.input.state = inp; G.time += 1 / 30; G.update(1 / 30, inp); } };
+        const tp = (x, y) => { G.player.x = x; G.player.y = y; G.player.vx = G.player.vy = 0; };
+        const log = t => console.log('HEIST', t, '| trin', G.mission && G.mission.stage, '| mål:', G.objective, '| stjerner', G.wanted, '| penge', G.money);
+        G.flags.allerod = true; G.money += 24; G.takeTrain(); G.missionIdx = 7; G.mission = null; G.queueMission(.1);
+        run(1); log('start');
+        tp(G.places.hideout.x, G.places.hideout.y); run(1); log('ved Kæden');
+        const m = G.mission; tp(m.bike.x, m.bike.y); G.mount(m.bike); run(.5); log('på ladcyklen');
+        tp(G.places.heist.x, G.places.heist.y); G.player.bike.x = G.player.x; G.player.bike.y = G.player.y; run(.5); log('ved lageret');
+        G.dismount(); tp(G.places.heist.x, G.places.heist.y); run(6, Object.assign({}, none, { interact: true })); log('dør brudt');
+        for (const b of m.boxes) { tp(b.x, b.y); run(.3); } log('kasser samlet');
+        tp(m.bike.x, m.bike.y); G.mount(m.bike); run(.3); G.wanted = 0; G.heat = 0; run(.3); log('rystet af');
+        tp(G.places.hideout.x, G.places.hideout.y); m.bike.x = G.player.x; m.bike.y = G.player.y; run(1); log('hjemme');
+        console.log('HEIST færdig:', !!G.flags.heistDone, 'missionIdx', G.missionIdx);
+      }
       if (q.has('pause')) G.pause();
       if (q.has('cyklist')) { for (let i = 0; i < 90; i++) G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); const c = G.cyclists[0]; if (c) { G.player.x = c.x + 1; G.player.y = c.y; G.cyclistInteract({ interactP: true }); console.log('CYKLIST hevet af:', G.player.mode, 'wanted', G.wanted, 'cyklister', G.cyclists.length); } }
       if (q.has('telefon')) { for (let i = 0; i < 150; i++) G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); G.ui.toggle('phone'); if (q.get('telefon') === 'journal') G.ui.switchTab(); }

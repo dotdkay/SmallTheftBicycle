@@ -10,10 +10,12 @@
   const COP_LOOK = { shirt: '#d8f030', hair: '#1a1a1a', skin: '#e8b48a' };
   const copFrames = [0, 1, 2, 3].map(f => A.person({ ...COP_LOOK, frame: f }));
   const copDown = A.personDown(COP_LOOK);
+  const GUARD_LOOK = { shirt: '#3a3a44', hair: '#5a3a24', skin: '#c98e62' };
+  const guardFrames = [0, 1, 2, 3].map(f => A.person({ ...GUARD_LOOK, frame: f })), guardDown = A.personDown(GUARD_LOOK);
 
   // ---------- Betjent til fods ----------
   STB.Cop = class {
-    constructor(x, y) { this.x = x; this.y = y; this.ang = 0; this.anim = 0; this.hp = 60; this.state = 'chase'; this.shootT = 1 + Math.random(); this.say = null; this.sayT = 0; this.cop = true; this.keep = true; }
+    constructor(x, y, kind) { this.kind = kind || 'cop'; this.x = x; this.y = y; this.ang = 0; this.anim = 0; this.hp = 60; this.state = 'chase'; this.shootT = 1 + Math.random(); this.say = null; this.sayT = 0; this.cop = true; this.keep = true; }
     talk(t) { this.say = t; this.sayT = 3; }
     scare() { }
     update(dt, G) {
@@ -38,14 +40,14 @@
           if (p.mode === 'bike' && pv < 8) { G.pullOff('Ud af sadlen, frøken!'); }
           if (p.mode === 'foot' && pv < 8.5) G.arrestT += dt * 1.6;
         }
-        if (Math.random() < dt * .08) this.talk(STB.pick(STB.LINES.cop));
+        if (Math.random() < dt * .08) this.talk(STB.pick(this.kind === 'guard' ? STB.LINES.guard : STB.LINES.cop));
         if (G.wanted >= 3 && d > 3 && d < 16) {
           this.shootT -= dt;
           if (this.shootT <= 0) { this.shootT = 1.2 + Math.random() * 1.2; G.fire(this, this.ang, { dmg: 7, spread: .18, speed: 55, range: 20 }, true); }
         }
       }
     }
-    draw(r) { r.sprite(this.state === 'down' ? copDown : copFrames[Math.floor(this.anim) % 4], this.x, this.y, this.ang); }
+    draw(r) { const g = this.kind === 'guard'; r.sprite(this.state === 'down' ? (g ? guardDown : copDown) : (g ? guardFrames : copFrames)[Math.floor(this.anim) % 4], this.x, this.y, this.ang); }
   };
 
   // ---------- Politibil i jagt ----------

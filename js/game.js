@@ -158,6 +158,7 @@ STB.Game = class {
     this.spawnT -= dt; if (this.spawnT <= 0) { this.spawn(false); this.spawnPolice(); this.spawnCyclists(false); this.spawnT = .5; }
     this.updateWanted(dt);
     this.updateMission(dt);
+    this.updateKaeden(dt);
     // kamera med lidt fremsyn i kørselsretningen
     // Kameraet sidder fast på Lea. Kun "fremsynet" (et stykke frem i kørselsretningen)
     // flytter sig, og det sker langsomt og blødt, så billedet ikke hele tiden retter ind.
@@ -194,7 +195,7 @@ STB.Game = class {
       if (this.rainTarget) { this.rainTarget = 0; this.weatherTimer = 5 + Math.random() * 10; }
       else { this.rainTarget = 1; this.weatherTimer = 1.5 + Math.random() * 3; }
     }
-    const ov = this.mission && this.mission.env;
+    const ov = this.mission && (this.mission.env || this.mission.def.env);
     const target = ov && ov.rain !== undefined ? ov.rain : this.rainTarget;
     this.rainLevel += (target - this.rainLevel) * Math.min(1, dt * .25);
     const h = this.clock;
@@ -628,6 +629,7 @@ STB.Game = class {
       if (Math.floor(t * 4) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(Math.round(sx) + 4, Math.round(sy) - 4 + bob, 1, 1); }
     }
     for (const b of this.bikes) if (!b.rider) b.draw(r);
+    this.drawMissionStuff(r);
     for (const p of this.peds) p.draw(r);
     for (const c of this.cyclists || []) c.draw(r);
     for (const c of this.cars) c.draw(r);
