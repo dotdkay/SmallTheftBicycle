@@ -1,7 +1,7 @@
 'use strict';
 // Indstillinger (O eller via pause-menuen) og konsol (tasten ½ / § / ` til venstre for 1).
 STB.SETTINGS_KEY = 'small-theft-bicycle-settings';
-STB.settings = Object.assign({ fps: false, tempo: 1, zoom: 'auto', quality: 'høj', music: .5, sfx: .8, god: false },
+STB.settings = Object.assign({ fps: false, tempo: 1, zoom: 'auto', bikeCtrl: 'klassisk', quality: 'høj', music: .5, sfx: .8, god: false },
   (() => { try { return JSON.parse(localStorage.getItem(STB.SETTINGS_KEY)) || {}; } catch (e) { return {}; } })());
 STB.saveSettings = () => { try { localStorage.setItem(STB.SETTINGS_KEY, JSON.stringify(STB.settings)); } catch (e) { } };
 
@@ -33,6 +33,7 @@ STB.UI = class {
       <label class="row"><span>Vis FPS og tegnetid</span><input type="checkbox" id="setFps"></label>
       <label class="row"><span>Tempo <b id="tempoV"></b></span><input type="range" id="setTempo" min="0.75" max="2" step="0.05"></label>
       <label class="row"><span>Zoom</span><select id="setZoom"><option value="auto">Auto (zoomer ud ved fart)</option><option value="tæt">Tæt</option><option value="normal">Normal</option><option value="langt">Langt ude</option></select></label>
+      <label class="row"><span>Cykelstyring</span><select id="setBike"><option value="klassisk">Klassisk (A/D drejer cyklen)</option><option value="retning">Retning (cyklen kører den vej du trykker, Shift bremser)</option></select></label>
       <label class="row"><span>Grafik</span><select id="setQ"><option value="høj">Høj</option><option value="lav">Lav (hurtigere)</option></select></label>
       <label class="row"><span>Musik</span><input type="range" id="setMusic" min="0" max="1" step="0.05"></label>
       <label class="row"><span>Lydeffekter</span><input type="range" id="setSfx" min="0" max="1" step="0.05"></label>
@@ -49,6 +50,7 @@ STB.UI = class {
     $('setTempo').oninput = e => { s.tempo = +e.target.value; $('tempoV').textContent = s.tempo.toFixed(2) + 'x'; STB.saveSettings(); };
     $('setZoom').onchange = e => { s.zoom = e.target.value; STB.saveSettings(); };
     $('setQ').onchange = e => { s.quality = e.target.value; STB.saveSettings(); };
+    $('setBike').onchange = e => { s.bikeCtrl = e.target.value; STB.saveSettings(); };
     $('setMusic').oninput = e => { s.music = +e.target.value; STB.saveSettings(); };
     $('setSfx').oninput = e => { s.sfx = +e.target.value; STB.saveSettings(); };
     $('setClose').onclick = () => this.toggle(null);
@@ -57,7 +59,7 @@ STB.UI = class {
   refresh() {
     const s = STB.settings, $ = id => this.panel.querySelector('#' + id);
     $('setFps').checked = s.fps; $('setTempo').value = s.tempo; $('tempoV').textContent = s.tempo.toFixed(2) + 'x';
-    $('setZoom').value = s.zoom; $('setQ').value = s.quality; $('setMusic').value = s.music; $('setSfx').value = s.sfx;
+    $('setZoom').value = s.zoom; $('setBike').value = s.bikeCtrl || 'klassisk'; $('setQ').value = s.quality; $('setMusic').value = s.music; $('setSfx').value = s.sfx;
   }
   print(t) { const d = document.createElement('div'); d.textContent = t; this.log.appendChild(d); this.log.scrollTop = 1e9; }
   run(line) {
@@ -65,7 +67,7 @@ STB.UI = class {
     this.print('> ' + line);
     const need = () => { if (!G.player) { this.print('Start et spil først.'); return false; } return true; };
     const cmds = {
-      hjælp: () => this.print('fps · tempo 1.5 · zoom auto|tæt|normal|langt · grafik lav|høj · penge 5000 · klok 22 · regn · sol · efterlyst 3 · fri · våben · cykel racer|el|bmx|cargo|city|police · sted station|slot|arkaden|home|fence|smed|shady · tog · mission 0-5 · gem · gud · liv'),
+      hjælp: () => this.print('fps · tempo 1.5 · zoom auto|tæt|normal|langt · grafik lav|høj · penge 5000 · klok 22 · regn · sol · efterlyst 3 · fri · våben · cykel racer|el|bmx|cargo|city|police · sted station|slot|arkaden|home|fence|smed|shady · tog · mission 0-5 · cykelstyring klassisk|retning · gem · gud · liv'),
       fps: () => { s.fps = !s.fps; this.print('FPS ' + (s.fps ? 'til' : 'fra')); },
       tempo: () => { if (n > 0) s.tempo = STB.clamp(n, .5, 3); this.print('Tempo ' + s.tempo); },
       zoom: () => { if (['auto', 'tæt', 'normal', 'langt'].includes(a[0])) s.zoom = a[0]; this.print('Zoom ' + s.zoom); },
@@ -82,6 +84,7 @@ STB.UI = class {
       tog: () => need() && (G.money += 24, G.takeTrain(), this.print('Tog!')),
       mission: () => need() && (G.mission = null, G.missionIdx = STB.clamp(n | 0, 0, STB.MISSIONS.length - 1), G.queueMission(1), this.print('Mission ' + G.missionIdx)),
       gem: () => need() && this.print(G.save() ? 'Gemt' : 'Kan ikke gemme nu'),
+      cykelstyring: () => { if (['klassisk', 'retning'].includes(a[0])) s.bikeCtrl = a[0]; this.print('Cykelstyring: ' + s.bikeCtrl); },
       gud: () => { s.god = !s.god; this.print('Udødelig ' + (s.god ? 'til' : 'fra')); },
       liv: () => need() && (G.player.hp = 100, this.print('Fuldt liv')),
     };
@@ -91,3 +94,54 @@ STB.UI = class {
     STB.saveSettings();
   }
 };
+
+// ---------- Telefonen: beskeder og journal ----------
+(function () {
+  const U = STB.UI.prototype, baseBuild = U.build, baseToggle = U.toggle;
+  U.build = function () {
+    baseBuild.call(this);
+    const ph = this.phone = document.createElement('div');
+    ph.id = 'phone'; ph.className = 'overlay hidden';
+    ph.innerHTML = `<div class="phonebody"><div class="speaker"></div>
+      <div class="screen"><div class="tabs"><button data-tab="sms">Beskeder</button><button data-tab="journal">Journal</button></div><div class="content" id="phoneContent"></div></div>
+      <p class="hint">T: læg telefonen · ← → / Q: skift fane</p></div>`;
+    document.body.appendChild(ph);
+    this.tab = 'sms';
+    ph.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.tab; this.renderPhone(); });
+    addEventListener('keydown', e => {
+      if (document.activeElement && document.activeElement.id === 'conIn') return;
+      if (e.code === 'KeyT' && this.G.player && this.G.state !== 'menu') { e.preventDefault(); this.toggle('phone'); }
+      else if (this.open === 'phone' && ['ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); this.switchTab(); }
+    });
+  };
+  U.toggle = function (which) {
+    baseToggle.call(this, which);
+    this.phone.classList.toggle('hidden', this.open !== 'phone');
+    if (this.open === 'phone') { this.G.unread = 0; this.renderPhone(); }
+  };
+  U.switchTab = function () { this.tab = this.tab === 'sms' ? 'journal' : 'sms'; this.renderPhone(); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tid = m => m ? `Dag ${m.day} · ${String(Math.floor(m.clock)).padStart(2, '0')}:${String(Math.floor(m.clock % 1 * 60)).padStart(2, '0')}` : '';
+  U.renderPhone = function () {
+    const G = this.G, c = this.phone.querySelector('#phoneContent');
+    this.phone.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === this.tab));
+    if (this.tab === 'sms') {
+      const log = (G.smsLog || []).slice().reverse();
+      c.innerHTML = log.length ? log.map(m => `<div class="msg"><div class="from">${esc(m.from)} <span>${tid(m)}</span></div><div>${esc(m.text)}</div></div>`).join('') : '<p class="empty">Ingen beskeder endnu.</p>';
+    } else {
+      const m = G.mission, done = STB.MISSIONS.slice(0, G.missionIdx), s = G.stats || {};
+      const kvTotal = 12 + 6, kvFound = Object.keys(G.flags || {}).filter(k => k.startsWith('kv') && k !== 'kvikkGiven').length;
+      c.innerHTML = `
+        <h4>Nu</h4>${m ? `<div class="msg"><div class="from">${esc(m.def.title)}</div><div>${esc(m.objective || '')}</div></div>` : '<p class="empty">Ingen aktiv mission. Vent på en sms fra Kæden.</p>'}
+        <h4>Klaret</h4>${done.length ? '<ul>' + done.map(d => `<li>✔ ${esc(d.title)}</li>`).join('') + '</ul>' : '<p class="empty">Ingen endnu.</p>'}
+        <h4>Statistik</h4><ul>
+          <li>Penge: ${STB.fmtKr(G.money || 0)}</li>
+          <li>Cykler stjålet: ${s.stolen || 0}</li>
+          <li>Cykler solgt: ${s.sold || 0}</li>
+          <li>Kvikk Lunsj fundet: ${kvFound} / ${kvTotal} (givet til Kæden: ${(G.flags && G.flags.kvikkGiven) || 0})</li>
+          <li>Dag ${G.day || 1} i Hillerød</li>
+        </ul>`;
+    }
+    c.scrollTop = 0;
+  };
+})();

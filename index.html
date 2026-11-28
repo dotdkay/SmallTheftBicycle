@@ -33,7 +33,8 @@
         <tr><td>Slå</td><td>Mellemrum</td><td>X</td></tr>
         <tr><td>Skift våben</td><td>Q</td><td>LB</td></tr>
         <tr><td>Radio</td><td>R</td><td>RB</td></tr>
-        <tr><td>Kort</td><td>M</td><td>Back</td></tr>
+        <tr><td>Telefon (sms + journal)</td><td>T</td><td>Back</td></tr>
+        <tr><td>Kort</td><td>M</td><td>Tryk højre pind ind</td></tr>
         <tr><td>Pause</td><td>Esc</td><td>Start</td></tr>
         <tr><td>Indstillinger</td><td>O</td><td>(pause-menuen)</td></tr>
         <tr><td>Konsol</td><td>½ (til venstre for 1)</td><td></td></tr>
@@ -46,13 +47,32 @@
 </div>
 
 <div id="pause" class="overlay hidden">
-  <div class="panel">
+  <div class="panel wide">
     <h2>PAUSE</h2>
-    <div class="buttons">
-      <button id="btnResume">Fortsæt</button>
-      <button id="btnSave">Gem</button>
-      <button id="btnSettings">Indstillinger</button>
-      <button id="btnQuit">Hovedmenu</button>
+    <div class="pausegrid">
+      <div class="buttons">
+        <button id="btnResume">Fortsæt</button>
+        <button id="btnSave">Gem</button>
+        <button id="btnSettings">Indstillinger</button>
+        <button id="btnQuit">Hovedmenu</button>
+      </div>
+      <div class="help">
+        <table>
+          <tr><th></th><th>Tastatur</th><th>Gamepad</th></tr>
+          <tr><td>Gå</td><td>WASD / pile</td><td>Venstre pind</td></tr>
+          <tr><td>Cykel: styr</td><td>A / D</td><td>Venstre pind</td></tr>
+          <tr><td>Cykel: træd / brems</td><td>W / S</td><td>RT (eller A) / LT</td></tr>
+          <tr><td>Løb</td><td>Shift</td><td>B</td></tr>
+          <tr><td>Stjæl / stig af / brug</td><td>E (hold for lås)</td><td>Y</td></tr>
+          <tr><td>Slå / skyd</td><td>Mellemrum</td><td>X</td></tr>
+          <tr><td>Skift våben</td><td>Q</td><td>LB</td></tr>
+          <tr><td>Radio</td><td>R</td><td>RB</td></tr>
+          <tr><td>Telefon (sms + journal)</td><td>T</td><td>Back</td></tr>
+        <tr><td>Kort</td><td>M</td><td>Tryk højre pind ind</td></tr>
+          <tr><td>Indstillinger</td><td>O</td><td></td></tr>
+          <tr><td>Konsol</td><td>½</td><td></td></tr>
+        </table>
+      </div>
     </div>
     <p class="hint">Esc / Start for at fortsætte</p>
   </div>

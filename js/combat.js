@@ -126,6 +126,7 @@
     }
     this.bullets = this.bullets.filter(b => b.life > 0);
     this.flashes = this.flashes.filter(f => (f.t -= dt) > 0);
+    this.updateFx(dt);
     this.sparks = this.sparks.filter(f => (f.t -= dt) > 0);
     // molotov i luften og ild på jorden
     for (const m of this.molotovs) {
@@ -237,5 +238,39 @@
   G.combatLights = function (r, on) {
     for (const f of this.fires) { const [x, y] = r.P(f.x, f.y); r.glow(x, y, 8 * STB.PPM, `rgba(255,140,40,${.7 * on})`); }
     for (const f of this.flashes) { const [x, y] = r.P(f.x, f.y); r.glow(x, y, 3 * STB.PPM, `rgba(255,230,140,${.8 * on})`); }
+  };
+})();
+
+// ---------- Slag-effekter ----------
+(function () {
+  const G = STB.Game.prototype;
+  const WCOL = { fist: '#f1c9a5', pump: '#9aa3ad', bat: '#c89a5a', cutter: '#d03030' };
+  G.updateFx = function (dt) {
+    this.fx = (this.fx || []).filter(f => (f.t -= dt) > 0);
+    const p = this.player; if (p.punchT > 0) p.punchT -= dt;
+  };
+  G.drawFx = function (r) {
+    const g = r.lctx, p = this.player;
+    // våben/arm strakt frem mens der slås
+    if (p.punchT > 0 && p.mode === 'foot') {
+      const wpn = this.weapons[this.weaponIdx] || 'fist', reach = (wpn === 'bat' ? 1.5 : wpn === 'pump' ? 1.2 : .9) * Math.sin((1 - p.punchT / .18) * Math.PI);
+      const a = r.P(p.x + Math.cos(p.ang) * .3, p.y + Math.sin(p.ang) * .3), b = r.P(p.x + Math.cos(p.ang) * (.3 + reach), p.y + Math.sin(p.ang) * (.3 + reach));
+      g.strokeStyle = WCOL[wpn] || '#f1c9a5'; g.lineWidth = wpn === 'bat' ? 3 : 2; g.beginPath(); g.moveTo(Math.round(a[0]), Math.round(a[1])); g.lineTo(Math.round(b[0]), Math.round(b[1])); g.stroke();
+      g.fillStyle = '#000'; g.fillRect(Math.round(b[0]) - 1, Math.round(b[1]) - 1, 3, 3); g.fillStyle = WCOL[wpn] || '#f1c9a5'; g.fillRect(Math.round(b[0]) - 1, Math.round(b[1]) - 1, 2, 2);
+    }
+    for (const f of this.fx) {
+      if (f.type === 'swing') {
+        const k = 1 - f.t / .16, c = r.P(f.x, f.y), rad = f.len * STB.PPM;
+        g.strokeStyle = `rgba(255,255,255,${.9 * (1 - k)})`; g.lineWidth = 2;
+        g.beginPath(); g.arc(Math.round(c[0]), Math.round(c[1]), rad, f.ang - 1 + k * .6, f.ang + .2 + k * .8); g.stroke();
+      } else if (f.type === 'burst') {
+        const k = 1 - f.t / .3, c = r.P(f.x, f.y);
+        for (let i = 0; i < 10; i++) {
+          const a = i * .63 + f.x, d = (2 + k * 10) * (1 + (i % 3) * .3);
+          g.fillStyle = i % 2 ? '#ffe14d' : '#ffffff';
+          g.fillRect(Math.round(c[0] + Math.cos(a) * d), Math.round(c[1] + Math.sin(a) * d), 2, 2);
+        }
+      }
+    }
   };
 })();

@@ -33,7 +33,7 @@ STB.Game = class {
   hasSave() { try { return !!localStorage.getItem(STB.SAVE_KEY); } catch (e) { return false; } }
   newGame() {
     this.money = 50; this.clock = 14; this.day = 1; this.kvikk = 0; this.wanted = 0; this.heat = 0;
-    this.missionIdx = 0; this.flags = {}; this.stats = { stolen: 0, sold: 0 }; this.weapons = ['fist']; this.weaponIdx = 0; this.ammo = {};
+    this.missionIdx = 0; this.flags = {}; this.stats = { stolen: 0, sold: 0 }; this.weapons = ['fist']; this.weaponIdx = 0; this.ammo = {}; this.smsLog = []; this.unread = 0;
     this.rainTarget = 0; this.rainLevel = 0; this.weatherTimer = 3;
     this.setWorld('hillerod');
     const home = this.places.home; this.spawnPlayer(home.x, home.y);
@@ -44,7 +44,7 @@ STB.Game = class {
   loadGame() {
     let s; try { s = JSON.parse(localStorage.getItem(STB.SAVE_KEY)); } catch (e) { s = null; }
     if (!s) return this.newGame();
-    Object.assign(this, { money: s.money, clock: s.clock, day: s.day, kvikk: s.kvikk || 0, missionIdx: s.missionIdx || 0, flags: s.flags || {}, stats: s.stats || { stolen: 0, sold: 0 }, weapons: s.weapons || ['fist'], weaponIdx: 0, ammo: s.ammo || {}, lookIdx: 0 });
+    Object.assign(this, { money: s.money, clock: s.clock, day: s.day, kvikk: s.kvikk || 0, missionIdx: s.missionIdx || 0, flags: s.flags || {}, stats: s.stats || { stolen: 0, sold: 0 }, weapons: s.weapons || ['fist'], weaponIdx: 0, ammo: s.ammo || {}, lookIdx: 0, smsLog: s.smsLog || [], unread: 0 });
     this.wanted = 0; this.heat = 0; this.rainTarget = s.rain ? 1 : 0; this.rainLevel = this.rainTarget; this.weatherTimer = 2;
     this.setWorld(s.world || 'hillerod');
     this.spawnPlayer(s.x, s.y); this.player.hp = s.hp || 100;
@@ -55,7 +55,7 @@ STB.Game = class {
   save(silent) {
     if (!this.player || this.wanted > 0) return false;
     const p = this.player;
-    const s = { v: 1, world: this.worldName, x: p.x, y: p.y, hp: p.hp, money: this.money, clock: this.clock, day: this.day, kvikk: this.kvikk, missionIdx: this.missionIdx, flags: this.flags, stats: this.stats, weapons: this.weapons, ammo: this.ammo, rain: this.rainTarget };
+    const s = { v: 1, world: this.worldName, x: p.x, y: p.y, hp: p.hp, money: this.money, clock: this.clock, day: this.day, kvikk: this.kvikk, missionIdx: this.missionIdx, flags: this.flags, stats: this.stats, weapons: this.weapons, ammo: this.ammo, rain: this.rainTarget, smsLog: this.smsLog || [] };
     try { localStorage.setItem(STB.SAVE_KEY, JSON.stringify(s)); } catch (e) { return false; }
     if (!silent) this.showFlash('GEMT', null, '#9fe0a0');
     return true;
@@ -102,7 +102,7 @@ STB.Game = class {
       downImg: lea.personDown(STB.LEA),
     };
     Object.assign(this.player, { x: fx, y: fy, ang: 0, mode: 'foot', bike: null, vx: 0, vy: 0, anim: 0, hp: this.player.hp || 100, attackT: 0, stun: 0 });
-    this.cops = []; this.bullets = []; this.flashes = []; this.sparks = []; this.molotovs = []; this.fires = []; this.arrestT = 0;
+    this.fx = []; this.cops = []; this.bullets = []; this.flashes = []; this.sparks = []; this.molotovs = []; this.fires = []; this.arrestT = 0;
     this.cam = { x: fx, y: fy };
     this.spawn(true);
   }
@@ -113,6 +113,11 @@ STB.Game = class {
     if (raw > 0) this.fps = (this.fps || 60) * .95 + (1 / raw) * .05;
     const inp = this.input.poll();
     if (this.autoDrive && this.player) { if (this.player.mode === 'foot') { const b = this.nearestBike(40); if (b) { b.locked = false; this.mount(b); } } Object.assign(inp, { throttle: 1, steer: Math.sin(this.time * .7) * .6 }); }
+    // telefon på gamepad (Back); tastaturets T håndteres i UI
+    if (this.ui && this.player && this.state === 'play') {
+      if (inp.phoneP) this.ui.toggle('phone');
+      else if (this.ui.open === 'phone') { if (inp.pauseP) this.ui.toggle(null); else if (inp.weaponP || inp.radioP) this.ui.switchTab(); }
+    }
     if (this.state === 'menu') this.menuInput(inp);
     else if (this.state === 'pause') this.pauseInput(inp);
     else if (this.state === 'play' && !(this.ui && this.ui.open)) {
@@ -164,7 +169,11 @@ STB.Game = class {
     this.bubbles = this.bubbles.filter(b => (b.t -= dt) > 0);
     for (const ped of this.peds) if (ped.sayT > 0 && !ped.bub) { ped.bub = true; this.bubble(ped.x, ped.y, ped.say, ped); }
     if (this.sms) { this.sms.t -= dt; if (this.sms.t <= 0) this.sms = null; }
-    if (!this.sms && this.smsQueue.length) { this.sms = this.smsQueue.shift(); this.audio && this.audio.sms(); }
+    if (!this.sms && this.smsQueue.length) {
+      this.sms = this.smsQueue.shift(); this.audio && this.audio.sms();
+      (this.smsLog = this.smsLog || []).push({ from: this.sms.from, text: this.sms.text, day: this.day, clock: this.clock }); if (this.smsLog.length > 60) this.smsLog.shift();
+      this.unread = (this.unread || 0) + 1;
+    }
     if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
     if (this.wantedFlash > 0) this.wantedFlash -= dt;
     this.autosaveT += dt; if (this.autosaveT > 30) { this.autosaveT = 0; this.save(true); }
@@ -207,6 +216,16 @@ STB.Game = class {
       if (wpn.id === 'smg' ? inp.attack : inp.attackP) this.attack();
       if (inp.weaponP && !this.inShop) this.weaponIdx = (this.weaponIdx + 1) % this.weapons.length;
     } else {
+      if (STB.settings.bikeCtrl === 'retning') {
+        // Retningsstyring: cyklen drejer mod den retning man trykker, Shift bremser
+        const m = Math.min(1, Math.hypot(inp.mx, inp.my));
+        inp = Object.assign({}, inp, { steer: 0, throttle: 0, brake: inp.sprint ? 1 : 0 });
+        if (m > .25) {
+          const diff = STB.angNorm(Math.atan2(inp.my, inp.mx) - p.ang);
+          inp.steer = STB.clamp(diff * 2.2, -1, 1);
+          inp.throttle = m * (Math.abs(diff) > 2.3 ? .25 : 1);
+        }
+      }
       const b = p.bike, sp = b.spec, rain = this.env.rain;
       let v = Math.hypot(p.vx, p.vy);
       const fwd = p.vx * Math.cos(p.ang) + p.vy * Math.sin(p.ang);
@@ -317,14 +336,17 @@ STB.Game = class {
       return;
     }
     this.audio && this.audio.swing();
+    this.fx.push({ type: 'swing', x: p.x, y: p.y, ang: p.ang, t: .16, len: wpn.range, w: wpn.id }); p.punchT = .18;
     const fx = Math.cos(p.ang), fy = Math.sin(p.ang);
-    for (const ped of this.peds) {
+    for (const ped of [...this.peds, ...this.cops]) {
       if (ped.state === 'down') continue;
       const dx = ped.x - p.x, dy = ped.y - p.y, d = Math.hypot(dx, dy);
-      if (d < wpn.range && (dx * fx + dy * fy) / (d || 1) > .3) {
-        ped.hp -= wpn.dmg; ped.state = 'down'; ped.timer = 3 + Math.random() * 3; ped.talk(STB.pick(STB.LINES.hit));
+      if (d < wpn.range + .3 && (dx * fx + dy * fy) / (d || 1) > .3) {
+        ped.hp -= wpn.dmg; ped.state = 'down'; ped.timer = 3 + Math.random() * 3; ped.talk(ped.cop ? 'Av! Vold mod tjenestemand!' : STB.pick(STB.LINES.hit));
         this.audio && this.audio.punch();
-        this.witnessCheck(1, 1.5, ped); this.addWanted(1, true);
+        this.move(ped, dx / (d || 1) * 1.8, dy / (d || 1) * 1.8, .3);
+        this.fx.push({ type: 'burst', x: ped.x, y: ped.y, t: .3 }, { type: 'pow', x: ped.x, y: ped.y, t: .7, text: STB.pick(['POW!', 'BAM!', 'SMÆK!', 'BONK!', 'DASK!']) });
+        this.witnessCheck(1, 1.5, ped); this.addWanted(ped.cop ? 2 : 1, true);
         break;
       }
     }
@@ -598,6 +620,7 @@ STB.Game = class {
     if (p.mode === 'bike') { r.sprite(p.bike.img, p.x, p.y, p.ang); r.sprite(p.ride[Math.floor(p.anim) % 2], p.x, p.y, p.ang); }
     else if (p.stun > 0) r.sprite(p.downImg, p.x, p.y, p.ang);
     else r.sprite(p.foot[Math.hypot(p.vx, p.vy) > .2 ? Math.floor(p.anim) % 4 : 0], p.x, p.y, p.ang);
+    this.drawFx(r);
     for (const b of this.bubbles) if (b.follow) { b.x = b.follow.x; b.y = b.follow.y; }
   }
   drawOverlays(r) { }

@@ -36,11 +36,12 @@ STB.Input = class {
     s.attack = key('Space') || btn(2);
     s.weapon = key('KeyQ') || btn(4);
     s.pause = key('Escape', 'KeyP') || btn(9);
-    s.map = key('KeyM', 'Tab') || btn(8);
+    s.map = key('KeyM', 'Tab') || btn(11);
+    s.phone = btn(8);
     s.confirm = key('Enter', 'NumpadEnter') || btn(0);
     s.radio = key('KeyR') || btn(5);
     s.up = key('ArrowUp', 'KeyW') || btn(12) || ay < -.5; s.down = key('ArrowDown', 'KeyS') || btn(13) || ay > .5;
-    for (const n of ['interact', 'attack', 'weapon', 'pause', 'map', 'confirm', 'radio', 'up', 'down']) s[n + 'P'] = s[n] && !this.prev[n];
+    for (const n of ['interact', 'attack', 'weapon', 'pause', 'map', 'confirm', 'radio', 'phone', 'up', 'down']) s[n + 'P'] = s[n] && !this.prev[n];
     this.prev = s; this.state = s;
     return s;
   }

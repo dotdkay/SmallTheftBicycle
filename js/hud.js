@@ -55,6 +55,13 @@ STB.HUD = class {
       g.fillStyle = '#000'; g.fillRect(x - u, y - 2 * u, 2 * u, 2 * u);
       g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = '#111'; g.fillText(b.text, x, y - 7.5 * u);
     }
+    // slag-tekster (POW!)
+    for (const f of G.fx || []) if (f.type === 'pow') {
+      const [sx, sy] = G.renderer.P(f.x, f.y, 1.5), k = 1 - f.t / .7, sc = G.renderer.scale;
+      g.globalAlpha = Math.min(1, f.t * 3);
+      this.text(g, f.text, sx * sc, sy * sc - 10 * u - k * 14 * u, Math.round((6 + (k < .15 ? (1 - k / .15) * 3 : 0)) * u), k < .15 ? '#ffffff' : '#ffe14d', 'center');
+      g.globalAlpha = 1;
+    }
     // hjerter
     for (let i = 0; i < 5; i++) {
       const full = p.hp >= (i + 1) * 20 - 10;
@@ -62,6 +69,10 @@ STB.HUD = class {
       A.bmp(g, A.BMP.heart, 8 * u + i * 9 * u, 7 * u, u, full ? '#e0303a' : '#5a2a2a');
     }
     this.text(g, G.weaponName(), 8 * u, 15 * u, 4 * u, '#fff');
+    if (!G.sms) {
+      const blink = G.unread > 0 && Math.floor(G.time * 2) % 2;
+      this.text(g, G.unread > 0 ? `T: TELEFON (${G.unread} NY)` : 'T: TELEFON  ESC: MENU', 8 * u, 21 * u, 3 * u, blink ? '#ffe14d' : '#c8c8d0');
+    }
     // penge og stjerner
     this.text(g, STB.fmtKr(G.money).toUpperCase(), W - 8 * u, 7 * u, 7 * u, '#ffe14d', 'right');
     for (let i = 0; i < 5; i++) {
