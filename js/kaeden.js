@@ -15,6 +15,7 @@
 
   G.kaedenPos = function () {
     if (this.worldName !== 'allerod' || !this.flags.allerod || !this.places.hideout) return null;
+    if (this.mission && ['k3', 'k4', 'k5'].includes(this.mission.def.id)) return null; // Kæden er kidnappet
     const h = this.places.hideout;
     return { x: h.x + 2.2, y: h.y - 1.2 };
   };

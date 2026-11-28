@@ -46,6 +46,14 @@ Kæden sender Lea opgaver som sms (se dem igen på telefonen, T):
 15. Klokkeren ved Fangetårnet – bosskamp
 16. Fred i Allerød – afslutningen
 
+**Del 3: Den falske Kæde**
+
+17. Kvikk Lunsj-smuglerne – ægte vare ud til seks kunder på tid
+18. Den falske Kæde – fang bedrageren i Allerød
+19. Kæden er forsvundet – følg sporene rundt i Hillerød
+20. Befri Kæden – Hørsholm-Henrik og hans bande ved Badstueslottet
+21. Hjem med Kæden – ladcykel, politi og S-tog
+
 **Sidejob** (kan tages igen og igen, i begge byer): Cykelbud (pakker på tid), Bestillingstyveri (en bestemt cykel i en bestemt farve), Gadeløb (checkpoints på tid), Pantjagt (flasker før tiden løber ud), Cykeltaxa (passagerer på ladcykel) og Politiflugt (hold dig fri i 75 sekunder med 3 stjerner).
 
 Derudover: cyklister man kan hive af cyklen, vrede ejere, pølsevogne (liv), butikker (våben, cykler, ny frisure), Kvikk Lunsj gemt rundt omkring og radio på cyklen.

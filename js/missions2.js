@@ -489,3 +489,122 @@
     G[fn] = function () { if (this.side) this.finishSide(false, fn === 'busted' ? 'Anholdt!' : 'Kørt ned!'); return base.call(this); };
   }
 })();
+
+// ---------- Historien del 3: Den falske Kæde ----------
+(function () {
+  const A = STB.Art, G = STB.Game.prototype;
+  const near = (G, o, r) => o && STB.dist(G.player.x, G.player.y, o.x, o.y) < r;
+  const onBike = (G, b) => G.player.mode === 'bike' && (!b || G.player.bike === b);
+  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const needWorld = (G, m, world) => { if (G.worldName !== world) { m.target = G.places.platform; m.objective = `Tag S-toget til ${world === 'hillerod' ? 'Hillerød' : 'Allerød'}`; return true; } return false; };
+  const FAKE = { shirt: '#141418', hair: '#f2c94c', skin: '#e8b48a' };
+  const baseFind = G.findPlaces;
+  G.findPlaces = function () {
+    const pl = baseFind.call(this), w = this.world;
+    if (this.worldName === 'hillerod') {
+      const p = w.poi.find(o => /Badstueslottet/.test(o.name));
+      if (p) { const n = w.nearestNode(w.pedGraph, p.x, p.y, 150); const [x, y] = w.freeSpot(n ? n.x : p.x, n ? n.y : p.y, .8); pl.badstue = { x, y }; } else pl.badstue = pl.slot;
+    }
+    return pl;
+  };
+  STB.MISSIONS.push(
+    {
+      id: 'k1', title: 'Kvikk Lunsj-smuglerne', anyWorld: true, reward: 2000,
+      sms: 'Nyt problem, Lea. Nogen sælger falske Kvikk Lunsj i Hillerød. Jeg har en kasse ægte vare, der skal ud til mine kunder FØR de andre. Kør ruten. Hurtigt. /K',
+      done: 'Kunderne fik ægte vare. Men de sagde, at "Kæden" allerede havde været der i går. Det var ikke mig... /K',
+      start(G, m) { m.cps = null; m.i = 0; },
+      update(G, m) {
+        if (needWorld(G, m, 'hillerod')) return;
+        if (!onBike(G)) { m.target = null; m.objective = 'Skaf dig en cykel til ruten (hop på en cykel)'; return; }
+        if (!m.cps) { const r = STB.makeRoute(G, G.player, 1500, 6); m.cps = r ? r.pts : [G.places.station]; m.limit = r ? Math.round(r.len / 10) + 15 : 60; m.t = 0; G.showFlash('KØR!', 'Seks kunder venter', '#ff8a6a'); }
+        if (m.t > m.limit) return { fail: 'For sent. De falske Kvikk Lunsj kom først.' };
+        const cp = m.cps[m.i]; G.missionPoints = m.cps.slice(m.i).map((c, k) => ({ x: c.x, y: c.y, col: k ? '#ffffff' : '#ffe14d' }));
+        if (near(G, cp, 6)) { m.i++; G.audio && G.audio.pickup(); G.fx.push({ type: 'pow', x: G.player.x, y: G.player.y, t: .6, text: `KUNDE ${m.i}/${m.cps.length}` }); }
+        if (m.i >= m.cps.length) { G.missionPoints = null; return 'done'; }
+        m.target = m.cps[m.i]; m.objective = `Lever ægte Kvikk Lunsj: kunde ${m.i + 1}/${m.cps.length}  ${mmss(m.limit - m.t)}`;
+      },
+      cleanup(G) { G.missionPoints = null; },
+    },
+    {
+      id: 'k2', title: 'Den falske Kæde', anyWorld: true, reward: 2500,
+      sms: 'Der kører en rundt i Allerød i SORT hættetrøje og guldkæde og siger, at det er mig. Det er IKKE mig. Fang bedrageren! /K',
+      done: 'Bedrageren havde en seddel i lommen: "Hørsholm-Henrik betaler godt". Hørsholm... /K',
+      start(G, m) { m.stage = 0; },
+      update(G, m) {
+        if (needWorld(G, m, 'allerod')) return;
+        if (m.stage === 0) {
+          const w = G.world, h = G.places.station, n = w.nearestNode(w.pedGraph, h.x + 60, h.y - 40, 80);
+          const c = new STB.Cyclist(w, n, Math.random); c.flee = true; c.keep = true; c.speed = 11; c.v = 4;
+          c.look = { ...FAKE }; c.riderImg = [0, 1].map(f => A.rider({ ...FAKE, frame: f })); c.bike = new STB.Bike(c.x, c.y, 0, 'el', '#d4af37', false);
+          G.cyclists.push(c); m.fake = c; m.stage = 1; m.t = 0;
+        }
+        if (G.cyclists.includes(m.fake)) {
+          if (m.t > 150 || STB.dist(G.player.x, G.player.y, m.fake.x, m.fake.y) > 320) return { fail: 'Den falske Kæde slap væk.' };
+          m.target = m.fake; m.objective = `Fang den falske Kæde (sort hættetrøje, gul elcykel)  ${mmss(150 - m.t)}`;
+          return;
+        }
+        G.showFlash('FANGET!', 'Bedrageren er afsløret', '#ffe14d');
+        return 'done';
+      },
+      cleanup(G, m) { if (m.fake) G.cyclists = G.cyclists.filter(c => c !== m.fake); },
+    },
+    {
+      id: 'k3', title: 'Kæden er forsvundet', anyWorld: true, reward: 1500, from: 'UKENDT NUMMER',
+      sms: 'Vi har din ven med kæden. Vil du se Kæden igen, så følg sporene i Hillerød. Første spor: ved stationen. -H',
+      done: 'Sidste spor: "Badstueslottet, i nat." Hørsholm-Henrik venter. Tag boldtræet med.',
+      start(G, m) { m.n = 0; m.clue = null; m.used = []; },
+      update(G, m) {
+        if (needWorld(G, m, 'hillerod')) return;
+        if (!m.clue) m.clue = m.n === 0 ? { x: G.places.station.x, y: G.places.station.y, name: 'Hillerød Station' } : STB.randomAddress(G, G.player, 300, 900, m.used);
+        m.target = m.clue; m.objective = `Følg sporene: spor ${m.n + 1}/4 ved ${m.clue.name}`;
+        if (near(G, m.clue, 5)) {
+          m.used.push(m.clue.name); m.n++;
+          const notes = ['Et Kvikk Lunsj-papir med en adresse skrevet på.', 'Et led fra en guldkæde på jorden...', 'En kvittering fra "Hørsholm Cykler".'];
+          if (m.n < 4) G.sendSms('SPOR', notes[m.n - 1], 6);
+          G.audio && G.audio.pickup(); m.clue = null;
+          if (m.n >= 4) return 'done';
+        }
+      },
+    },
+    {
+      id: 'k4', title: 'Befri Kæden', anyWorld: true, reward: 5000,
+      sms: 'Lea... det er Kæden. De holder mig ved Badstueslottet. Hørsholm-Henrik og hans folk. Skynd dig. /K',
+      done: 'Du kom. Selvfølgelig kom du. Lad os komme hjem. /K',
+      start(G, m) { m.spawned = false; },
+      update(G, m) {
+        if (needWorld(G, m, 'hillerod')) return;
+        const at = G.places.badstue;
+        if (!m.spawned && near(G, at, 110)) { m.spawned = true; m.gang = G.spawnThugs(at, 5, true); m.boss = m.gang[m.gang.length - 1]; m.boss.hp = 320; G.bubble(m.boss.x, m.boss.y, 'Jeg er Hørsholm-Henrik! Velkommen til festen!', m.boss); }
+        if (!m.spawned) { m.target = at; m.objective = 'Tag til Badstueslottet og befri Kæden'; return; }
+        const left = m.gang.filter(t => t.hp > 0).length;
+        if (!left) { G.showFlash('KÆDEN ER FRI!', 'Hørsholm-Henrik er slået', '#d4af37'); return 'done'; }
+        m.target = m.gang.find(t => t.hp > 0); m.objective = `Slå Hørsholm-Henriks bande ned (${left} tilbage)`;
+      },
+    },
+    {
+      id: 'k5', title: 'Hjem med Kæden', anyWorld: true, reward: 8000,
+      sms: 'Jeg sidder i ladcyklen. Politiet har hørt larmen. Få os til Allerød, Lea. Toget. /K',
+      done: 'Hjemme. Kolonihavehuset har aldrig været så smukt. Du er ikke bare min yndlingstyv, Lea. Du er min bedste ven. /K',
+      start(G, m) { m.stage = 0; },
+      update(G, m) {
+        const p = G.player;
+        if (!m.bike) {
+          if (G.worldName !== 'hillerod') { m.target = G.places.platform; m.objective = 'Tag S-toget til Hillerød og hent Kæden'; return; }
+          const at = G.places.badstue || G.places.slot, [x, y] = G.world.freeSpot(at.x + 2, at.y, .8);
+          m.bike = new STB.Bike(x, y, 0, 'cargo', '#ff3fa0', false); m.bike.mine = true; m.bike.persistent = true; m.bike.world = 'hillerod'; G.bikes.push(m.bike);
+        }
+        if (!G.bikes.includes(m.bike)) return { fail: 'Ladcyklen med Kæden er væk!' };
+        if (!onBike(G, m.bike)) { m.target = m.bike; m.objective = 'Hop på ladcyklen med Kæden'; return; }
+        if (!m.alarm) { m.alarm = true; G.addWanted(2, true); }
+        if (Math.random() < .003) G.bubble(p.x, p.y, STB.pick(['Kør, Lea, KØR!', 'Jeg har aldrig elsket en ladcykel mere.', 'Pas på hullerne!', 'Har du en Kvikk Lunsj?']), p);
+        if (G.worldName === 'hillerod') { m.target = G.places.platform; m.objective = 'Kør Kæden til Hillerød Station og tag S-toget'; return; }
+        m.target = G.places.hideout; m.objective = 'Kør Kæden hjem til kolonihavehuset';
+        if (near(G, G.places.hideout, 6)) {
+          G.kaedenSay(['Hjemme igen.', 'Tak, Lea. For alt.']);
+          G.bigFlash = { text: 'DEL 3 KLARET', col: '#ff8a6a', t: 5, T: 5, sub: 'Kæden er fri. Hørsholm-Henrik er historie.' };
+          return 'done';
+        }
+      },
+    },
+  );
+})();
