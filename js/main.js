@@ -41,6 +41,7 @@
         if (G.mission && G.mission.spots) { for (const s of G.mission.spots) { G.player.x = s.x; G.player.y = s.y; run(.2); } const h = G.places.hideout; G.player.x = h.x; G.player.y = h.y; run(.5); console.log('MTEST efter jagt:', G.missionIdx, G.objective); }
       }
       if (q.has('dbgpil')) window.DBG_ARROW = 1;
+      if (q.get('fartest')) { const b = new STB.Bike(G.player.x, G.player.y, 0, q.get('fartest'), '#fff', false); b.world = G.worldName; G.bikes.push(b); G.mount(b); const tp = { mx: 0, my: 0, steer: 0, throttle: 1, brake: 0 }; const out = []; const ob = G.world.blocked; G.world.blocked = () => false; for (let i = 1; i <= 150; i++) { G.update(1 / 30, tp); if (i % 30 === 0) out.push((i / 30) + 's:' + Math.hypot(G.player.vx, G.player.vy).toFixed(1)); } G.world.blocked = ob; console.log('FARTTEST', q.get('fartest'), q.has('regn') ? 'regn' : 'tørt', out.join(' ')); }
       if (q.has('anholdt')) { G.money = 400; G.busted(); }
       if (q.has('pølse')) { const s = G.hotdogStands()[0]; G.player.x = s.x + 1.5; G.player.y = s.y; G.player.hp = 50; G.input.state = { interactP: true }; G.updateHotdogs(); console.log('PØLSE liv', G.player.hp, 'penge', G.money, 'vogne', G.hotdogStands().length); G.input.state = {}; G.cam.x = s.x; G.cam.y = s.y; }
       if (q.has('heisttest')) {

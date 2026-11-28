@@ -113,7 +113,7 @@
       const d = STB.dist(c.x, c.y, p.x, p.y);
       if (d < 1.1 && p.mode === 'bike' && v > 8) { // Lea kører ind i en cyklist
         const { ped } = this.dismountCyclist(c, true); ped.talk(STB.pick(STB.LINES.hit)); ped.timer = 2.5;
-        p.vx *= .5; p.vy *= .5; this.audio && this.audio.thud();
+        p.vx *= .5; p.vy *= .5; p.spd = (p.spd || 0) * .5; this.audio && this.audio.thud();
         this.fx.push({ type: 'burst', x: c.x, y: c.y, t: .3 }); this.witnessCheck(1, 1, ped);
       }
       for (const car of this.cars) if (car.v > 4 && STB.dist(car.x, car.y, c.x, c.y) < 1.4) { const { ped } = this.dismountCyclist(c, false); ped.talk('AAAV!'); ped.timer = 4; break; }

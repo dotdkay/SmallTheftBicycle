@@ -244,24 +244,32 @@ STB.Game = class {
         }
       }
       const b = p.bike, sp = b.spec, rain = this.env.rain;
-      let v = Math.hypot(p.vx, p.vy);
-      const fwd = p.vx * Math.cos(p.ang) + p.vy * Math.sin(p.ang);
-      let speed = fwd;
-      if (inp.throttle > 0) speed += sp.acc * inp.throttle * dt * (1 - Math.max(0, speed) / sp.max);
-      if (inp.brake > 0) speed -= (speed > .2 ? 18 : 3.5) * inp.brake * dt;
-      speed -= Math.sign(speed) * .5 * dt;
-      speed = STB.clamp(speed, -2, sp.max);
+      // Farten (p.spd) er en selvstændig værdi langs cyklens retning. Tidligere blev den regnet
+      // ud fra den grebs-dæmpede hastighed, så accelerationen blev dæmpet dobbelt (næsten ingen fart i regn).
+      if (p.spd === undefined) p.spd = p.vx * Math.cos(p.ang) + p.vy * Math.sin(p.ang);
+      let speed = p.spd;
+      if (inp.throttle > 0) speed += sp.acc * inp.throttle * dt * (1 - Math.max(0, speed) / sp.max) * (1 - rain * .15);
+      if (inp.brake > 0) speed -= (speed > .2 ? 20 : 4) * inp.brake * dt;
+      speed -= Math.sign(speed) * (.6 + Math.abs(speed) * .02) * dt;
+      speed = STB.clamp(speed, -3, sp.max);
       const turn = sp.turn * (1 - .35 * Math.abs(speed) / sp.max) * STB.clamp(Math.abs(speed) / 1.5, 0, 1);
       p.ang += inp.steer * turn * dt * Math.sign(speed || 1);
-      const grip = (rain > .3 ? 2.6 : 9) * (1 - rain * .2);
+      // Vejgreb styrer kun, hvor hurtigt bevægelsen følger cyklens retning (skrid i regn), ikke farten
+      const grip = (rain > .3 ? 4 : 12) * (1 - rain * .2);
       const tvx = Math.cos(p.ang) * speed, tvy = Math.sin(p.ang) * speed;
-      p.vx += (tvx - p.vx) * Math.min(1, grip * dt); p.vy += (tvy - p.vy) * Math.min(1, grip * dt);
-      v = Math.hypot(p.vx, p.vy);
-      const hit = !this.move(p, p.vx * dt, p.vy * dt, .5);
-      if (hit) {
-        if (v > 16) { this.crash('Av! Lige ind i muren.'); return; }
-        p.vx *= -.25; p.vy *= -.25;
-      }
+      const gk = Math.min(1, grip * dt), nvx = p.vx + (tvx - p.vx) * gk, nvy = p.vy + (tvy - p.vy) * gk;
+      const L = Math.hypot(nvx, nvy) || 1, mag = Math.abs(speed);
+      p.vx = nvx / L * mag; p.vy = nvy / L * mag;
+      if (!mag) { p.vx = 0; p.vy = 0; }
+      const v = mag;
+      const ox = p.x, oy = p.y;
+      this.move(p, p.vx * dt, p.vy * dt, .5);
+      const moved = Math.hypot(p.x - ox, p.y - oy), want = v * dt;
+      if (want > .02 && moved < want * .35) { // ramte noget for alvor
+        if (v > 16) { p.spd = 0; this.crash('Av! Lige ind i muren.'); return; }
+        speed *= -.25;
+      } else if (want > .02 && moved < want * .9) speed *= 1 - 1.5 * dt; // glider langs en kant
+      p.spd = speed;
       p.anim += dt * v * 1.5;
       b.x = p.x; b.y = p.y; b.ang = p.ang;
       if (inp.interactP) this.dismount();
@@ -319,7 +327,7 @@ STB.Game = class {
   mount(b) {
     const p = this.player;
     if (!b.stolen && !b.mine) { b.stolen = true; this.stats.stolen++; b.persistent = true; if (!b.fromCyclist && this.maybeOwner) this.maybeOwner(b); }
-    b.rider = 'player'; p.bike = b; p.mode = 'bike'; p.x = b.x; p.y = b.y; p.ang = b.ang; p.vx = 0; p.vy = 0;
+    b.rider = 'player'; p.bike = b; p.mode = 'bike'; p.x = b.x; p.y = b.y; p.ang = b.ang; p.vx = 0; p.vy = 0; p.spd = 0;
     if (b.spot) { b.spot.bike = null; b.spot.taken = true; b.spot = null; }
     this.audio && this.audio.bell();
   }
@@ -427,7 +435,7 @@ STB.Game = class {
         if (p.mode === 'bike' && v > 8) {
           ped.state = 'down'; ped.timer = 3; ped.hp -= v * 2; ped.talk(STB.pick(ped.cop ? ['Av! Det er vold mod tjenestemand!'] : STB.LINES.hit));
           if (ped.cop) this.addWanted(1, true);
-          p.vx *= .6; p.vy *= .6; this.audio && this.audio.thud(); this.witnessCheck(1, 1, ped);
+          p.vx *= .6; p.vy *= .6; p.spd = (p.spd || 0) * .6; this.audio && this.audio.thud(); this.witnessCheck(1, 1, ped);
         } else if (d > .01) { const k = (.9 - d) / d * .5; ped.x += (ped.x - p.x) * k; ped.y += (ped.y - p.y) * k; }
       }
     }
