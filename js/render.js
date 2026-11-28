@@ -176,9 +176,14 @@ STB.Renderer = class {
       for (let i = 2; i < r.length; i += 2) { p = P(r[i], r[i + 1], h); g.lineTo(p[0], p[1]); }
       g.closePath();
     }
-    const pat = g.createPattern(STB.Art.roofTex(b.roofCol, b.roof === 'pitched' ? 'pitched' : 'flat'), 'repeat');
-    const o = P(0, 0, h);
-    pat.setTransform(new DOMMatrix().translateSelf(Math.round(o[0]), Math.round(o[1])).rotateSelf(b.roof === 'pitched' ? b.ang * 180 / Math.PI : 0));
+    const kind = b.roof === 'pitched' ? 'pitched' : 'flat', pkey = b.roofCol + kind;
+    this.roofPats = this.roofPats || new Map();
+    let pat = this.roofPats.get(pkey);
+    if (!pat) { pat = g.createPattern(STB.Art.roofTex(b.roofCol, kind), 'repeat'); this.roofPats.set(pkey, pat); }
+    const o = P(0, 0, h), m = this._m || (this._m = new DOMMatrix());
+    m.a = 1; m.b = 0; m.c = 0; m.d = 1; m.e = Math.round(o[0]); m.f = Math.round(o[1]);
+    if (kind === 'pitched' && b.ang) { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); m.a = ca; m.b = sa; m.c = -sa; m.d = ca; }
+    pat.setTransform(m);
     g.fillStyle = pat; g.fill('evenodd');
     if (b.roof === 'pitched') {
       // skyggeside af taget + kip
@@ -220,21 +225,37 @@ STB.Renderer = class {
   sprite(img, x, y, ang, h = 0, scale = 1) {
     if (!img) { if (!this.warned) { this.warned = 1; console.warn('Mangler sprite', new Error().stack.split('\n')[2]); } return; }
     const g = this.lctx, p = this.P(x, y, h);
-    g.save(); g.translate(Math.round(p[0]), Math.round(p[1])); g.rotate(ang);
+    // vinklen rundes til 32 retninger, så pixel-sprites ikke flimrer ved små styreudsving
+    const qa = Math.round(ang / (Math.PI / 16)) * (Math.PI / 16);
+    g.save(); g.translate(Math.round(p[0]), Math.round(p[1])); g.rotate(qa);
     if (scale !== 1) g.scale(scale, scale);
     g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2));
     g.restore();
   }
+  // Lysskær: én forudtegnet gradient pr. farve, skaleret og tonet med globalAlpha
   glow(x, y, rad, col) {
-    const g = this.lctx, gr = g.createRadialGradient(x, y, 0, x, y, rad);
-    gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    const m = /rgba\((\d+),(\d+),(\d+),([\d.e-]+)\)/.exec(col); if (!m) return;
+    const a = +m[4]; if (a <= .005) return;
+    const key = m[1] + ',' + m[2] + ',' + m[3];
+    this.glows = this.glows || new Map();
+    let img = this.glows.get(key);
+    if (!img) {
+      img = document.createElement('canvas'); img.width = img.height = 64;
+      const c = img.getContext('2d'), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${key},1)`); gr.addColorStop(.5, `rgba(${key},.35)`); gr.addColorStop(1, `rgba(${key},0)`);
+      c.fillStyle = gr; c.fillRect(0, 0, 64, 64); this.glows.set(key, img);
+    }
+    const g = this.lctx; g.globalAlpha = Math.min(1, a);
+    g.drawImage(img, x - rad, y - rad, rad * 2, rad * 2); g.globalAlpha = 1;
   }
 
   // ---------- Hele billedet ----------
   draw(G) {
     const w = this.world, g = this.lctx, P = STB.PPM, C = STB.CHUNK;
-    this.cx = Math.round(G.cam.x * P) / P; this.cy = Math.round(G.cam.y * P) / P;
+    // Kameraet låses til Leas pixel: hun og byen flytter sig i samme pixel-trin, så intet ryster.
+    const px = G.player.x, py = G.player.y;
+    this.cx = (Math.round(px * P) - Math.round((px - G.cam.x) * P)) / P;
+    this.cy = (Math.round(py * P) - Math.round((py - G.cam.y) * P)) / P;
     const [vx0, vy0, vx1, vy1] = this.viewBox(4);
     g.fillStyle = '#3f7a36'; g.fillRect(0, 0, this.lw, this.lh);
     let missing = 0;

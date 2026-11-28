@@ -109,13 +109,14 @@ STB.Game = class {
 
   // ---------- Løkke ----------
   frame(t) {
-    const dt = STB.clamp((t - this.last) / 1000, 0, .05); this.last = t;
+    const raw = (t - this.last) / 1000, dt = STB.clamp(raw, 0, .1); this.last = t;
+    if (raw > 0) this.fps = (this.fps || 60) * .95 + (1 / raw) * .05;
     const inp = this.input.poll();
     if (this.state === 'menu') this.menuInput(inp);
     else if (this.state === 'pause') this.pauseInput(inp);
     else if (this.state === 'play') { this.time += dt; this.update(dt, inp); }
     if (this.player && this.state !== 'menu') {
-      this.renderer.draw(this); this.firstFrame = false;
+      const r0 = performance.now(); this.renderer.draw(this); this.renderMs = (this.renderMs || 0) * .9 + (performance.now() - r0) * .1; this.firstFrame = false;
       this.hud.draw(this.renderer.sctx);
     }
     requestAnimationFrame(tt => this.frame(tt));
@@ -143,9 +144,9 @@ STB.Game = class {
     this.updateWanted(dt);
     this.updateMission(dt);
     // kamera med lidt fremsyn i kørselsretningen
-    const p = this.player, lead = p.mode === 'bike' ? 1.1 : .4;
+    const p = this.player, lead = p.mode === 'bike' ? .8 : .3;
     const tx = p.x + p.vx * lead, ty = p.y + p.vy * lead;
-    this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 4); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 4);
+    this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 6);
     // timere
     this.bubbles = this.bubbles.filter(b => (b.t -= dt) > 0);
     for (const ped of this.peds) if (ped.sayT > 0 && !ped.bub) { ped.bub = true; this.bubble(ped.x, ped.y, ped.say, ped); }
@@ -184,7 +185,7 @@ STB.Game = class {
     if (p.mode === 'foot') {
       let mx = inp.mx, my = inp.my; const m = Math.hypot(mx, my);
       if (m > 1) { mx /= m; my /= m; }
-      const sp = inp.sprint ? 5.6 : 3.1;
+      const sp = inp.sprint ? 8.8 : 5.4;
       p.vx = mx * sp; p.vy = my * sp;
       if (m > .1) { p.ang = Math.atan2(my, mx); p.anim += dt * sp * 2.2; }
       this.move(p, p.vx * dt, p.vy * dt, .35);
@@ -209,7 +210,7 @@ STB.Game = class {
       v = Math.hypot(p.vx, p.vy);
       const hit = !this.move(p, p.vx * dt, p.vy * dt, .5);
       if (hit) {
-        if (v > 7) { this.crash('Av! Lige ind i muren.'); return; }
+        if (v > 11.5) { this.crash('Av! Lige ind i muren.'); return; }
         p.vx *= -.25; p.vy *= -.25;
       }
       p.anim += dt * v * 1.5;
@@ -221,7 +222,7 @@ STB.Game = class {
       }
       if (inp.attackP && v < 2) this.attack();
       // pytter ved regn: sprøjt folk til
-      if (rain > .5 && v > 5) for (const ped of this.peds) if (ped.state === 'walk' && STB.dist(ped.x, ped.y, p.x, p.y) < 2.2 && !ped.splashed) {
+      if (rain > .5 && v > 7) for (const ped of this.peds) if (ped.state === 'walk' && STB.dist(ped.x, ped.y, p.x, p.y) < 2.2 && !ped.splashed) {
         ped.splashed = true; ped.scare(this, STB.pick(['Øv! Jeg er gennemblødt!', 'Mine nye sko!', 'Din klovn!']));
       }
     }
@@ -369,7 +370,7 @@ STB.Game = class {
     for (const ped of [...this.peds, ...this.cops]) {
       const d = STB.dist(ped.x, ped.y, p.x, p.y);
       if (d < .9 && ped.state !== 'down') {
-        if (p.mode === 'bike' && v > 4) {
+        if (p.mode === 'bike' && v > 6) {
           ped.state = 'down'; ped.timer = 3; ped.hp -= v * 2; ped.talk(STB.pick(ped.cop ? ['Av! Det er vold mod tjenestemand!'] : STB.LINES.hit));
           if (ped.cop) this.addWanted(1, true);
           p.vx *= .6; p.vy *= .6; this.audio && this.audio.thud(); this.witnessCheck(1, 1, ped);

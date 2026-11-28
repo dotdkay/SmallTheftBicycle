@@ -40,6 +40,16 @@
         console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length);
       }
     }
+    addEventListener('keydown', e => { if (e.code === 'F3') { G.showFps = !G.showFps; e.preventDefault(); } });
+    if (q.has('bench') && G.player) {
+      const t0 = performance.now(), n = 40;
+      for (let i = 0; i < n; i++) { G.update(1 / 30, { mx: 0, my: 0, steer: .3, throttle: 1, brake: 0 }); G.renderer.draw(G); }
+      console.log('BENCH ms/frame', ((performance.now() - t0) / n).toFixed(1), 'chunks', G.renderer.chunks.size);
+      const t1 = performance.now(); for (let i = 0; i < n; i++) G.renderer.draw(G);
+      console.log('BENCH kun tegning ms/frame', ((performance.now() - t1) / n).toFixed(1));
+      const t2 = performance.now(); for (let i = 0; i < 8; i++) G.renderer.genChunk(5 + i, 6);
+      console.log('BENCH chunk ms', ((performance.now() - t2) / 8).toFixed(1));
+    }
     // Klik på lærredet giver fokus (og starter lyd)
     $('game').addEventListener('pointerdown', () => G.audio && G.audio.start());
   }, 30);

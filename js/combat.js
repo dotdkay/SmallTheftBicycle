@@ -21,7 +21,7 @@
       const p = G.player, w = G.world;
       if (this.state === 'down') { this.timer -= dt; if (this.timer <= 0 && this.hp > 0) this.state = 'chase'; return; }
       const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy) || 1;
-      let tx = dx / d, ty = dy / d, sp = (4.7 - G.env.night * .6) * (1 - G.env.rain * .1);
+      let tx = dx / d, ty = dy / d, sp = (7.4 - G.env.night * .9) * (1 - G.env.rain * .1);
       if (G.wanted === 0) { tx = -tx; ty = -ty; sp = 1.6; if (d > 90) this.gone = true; }
       else if (d < .8) sp = 0;
       this.ang = Math.atan2(ty, tx);
@@ -35,8 +35,8 @@
       if (G.wanted > 0) {
         if (d < 1.1) {
           const pv = Math.hypot(p.vx, p.vy);
-          if (p.mode === 'bike' && pv < 3.5) { G.pullOff('Ud af sadlen, frøken!'); }
-          if (p.mode === 'foot' && pv < 3.4) G.arrestT += dt * 1.6;
+          if (p.mode === 'bike' && pv < 6) { G.pullOff('Ud af sadlen, frøken!'); }
+          if (p.mode === 'foot' && pv < 6.5) G.arrestT += dt * 1.6;
         }
         if (Math.random() < dt * .08) this.talk(STB.pick(STB.LINES.cop));
         if (G.wanted >= 3 && d > 3 && d < 16) {
@@ -71,8 +71,8 @@
       if (!w.blocked(this.x + Math.cos(a) * look, this.y + Math.sin(a) * look, 1)) { want = a; break; }
     }
     this.ang += STB.clamp(STB.angNorm(want - this.ang), -2.6 * dt, 2.6 * dt);
-    const target = d < 7 ? 2 : 14;
-    this.v += STB.clamp(target - this.v, -14 * dt, 5 * dt);
+    const target = d < 7 ? 3 : 21;
+    this.v += STB.clamp(target - this.v, -18 * dt, 9 * dt);
     const nx = this.x + Math.cos(this.ang) * this.v * dt, ny = this.y + Math.sin(this.ang) * this.v * dt;
     if (!w.blocked(nx, ny, 1)) { this.x = nx; this.y = ny; } else { this.v *= -.3; this.ang += (Math.random() - .5) * 1.5; }
     if (d < 9 && !this.dropped && G.cops.length < 2 + G.wanted) {

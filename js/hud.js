@@ -28,7 +28,7 @@ STB.HUD = class {
     this.mini = c; this.miniWorld = w; this.miniScale = S;
   }
 
-  unit() { return Math.max(2, Math.round(Math.min(innerWidth / 640, innerHeight / 400))); }
+  unit() { return Math.max(3, Math.round(Math.min(innerWidth / 430, innerHeight / 270))); }
 
   text(g, t, x, y, size, col, align = 'left', outline = '#000') {
     g.font = `${size}px 'Press Start 2P', monospace`; g.textAlign = align; g.textBaseline = 'top';
@@ -93,6 +93,7 @@ STB.HUD = class {
       const a = Math.min(1, G.flash.t);
       g.globalAlpha = a; this.text(g, G.flash.text, W / 2, H * .3, 9 * u, G.flash.col || '#ffe14d', 'center'); if (G.flash.sub) this.text(g, G.flash.sub, W / 2, H * .3 + 14 * u, 5 * u, '#fff', 'center'); g.globalAlpha = 1;
     }
+    if (G.showFps) this.text(g, Math.round(G.fps || 0) + ' FPS  ' + (G.renderMs || 0).toFixed(1) + ' ms', W / 2, 21 * u, 3 * u, '#9fe0a0', 'center');
     if (G.bigMap) this.bigMap(g, u);
   }
 

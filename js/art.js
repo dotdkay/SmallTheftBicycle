@@ -78,12 +78,12 @@ STB.Art = (function () {
     return c;
   }
   const BIKE_TYPES = {
-    city: { name: 'Bycykel', max: 8.5, acc: 3.2, turn: 2.6, len: 13 },
-    racer: { name: 'Racercykel', max: 12.5, acc: 3.8, turn: 2.0, len: 13 },
-    bmx: { name: 'BMX', max: 8.0, acc: 4.5, turn: 3.6, len: 11 },
-    cargo: { name: 'Ladcykel', max: 6.5, acc: 2.0, turn: 1.7, len: 16 },
-    el: { name: 'Elcykel', max: 11, acc: 5.5, turn: 2.3, len: 13 },
-    police: { name: 'Politicykel', max: 11, acc: 4.2, turn: 2.6, len: 13 },
+    city: { name: 'Bycykel', max: 14, acc: 6.5, turn: 3.1, len: 13 },
+    racer: { name: 'Racercykel', max: 20, acc: 7.5, turn: 2.5, len: 13 },
+    bmx: { name: 'BMX', max: 13.5, acc: 8.5, turn: 4.2, len: 11 },
+    cargo: { name: 'Ladcykel', max: 11, acc: 4.2, turn: 2.1, len: 16 },
+    el: { name: 'Elcykel', max: 18, acc: 11, turn: 2.8, len: 13 },
+    police: { name: 'Politicykel', max: 17, acc: 8, turn: 3.1, len: 13 },
   };
   function bike(type, col) {
     const t = BIKE_TYPES[type], L = t.len, c = mk(L + 2, 7), g = c.getContext('2d'), cy = 3, x0 = 1;
