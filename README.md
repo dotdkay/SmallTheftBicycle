@@ -18,7 +18,9 @@ Et top-down open-world-spil til browseren (Chrome/Vivaldi). Lea stjæler cykler 
 | Slå / skyd | Mellemrum | X |
 | Skift våben (og vare i butik) | Q | LB |
 | Radio | R | RB |
-| Telefon (sms + journal) | T | Back |
+| Telefon (sms, journal, samling, bander, avis) | T (Q skifter fane) | Back (LB skifter fane) |
+| Valg i historien | E / Q | Y / LB |
+| Lejlighed og garage | E ved døren, pile + Enter | Y, D-pad + A, B lukker |
 | Kort | M | Tryk højre pind ind |
 | Pause (med styringsoversigt) | Esc | Start |
 | Indstillinger | O | via pausemenuen |
