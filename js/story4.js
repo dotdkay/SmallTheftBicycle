@@ -256,7 +256,7 @@
           return;
         }
         const left = m.gang.filter(c => c.hp > 0 && c.state !== 'down');
-        if (!left.length) { Gm.showFlash('TORVET ER VUNDET!', `${gname(R)} flygter fra Hillerød`, '#ffe14d'); Gm.addRep(Al, 15); return 'done'; }
+        if (!left.length) { Gm.showFlash('TORVET ER VUNDET!', `${gname(R)} flygter fra Hillerød`, '#ffe14d'); Gm.addRep(Al, 15); const RR = Gm.rep(); RR[R] = Math.max(RR[R], -10); return 'done'; }
         m.target = left.find(c => c === m.boss) || left[0]; m.objective = `Slå ${gname(R)} ned (${left.length} tilbage)`;
       },
       done: 'VI VANDT! Kom hjem til kolonihavehuset, Lea. Der er Kvikk Lunsj. Masser af Kvikk Lunsj. /K',
