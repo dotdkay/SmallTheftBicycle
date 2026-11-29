@@ -29,7 +29,9 @@ STB.Input = class {
     s.mx = STB.clamp((key('KeyD', 'ArrowRight') ? 1 : 0) - (key('KeyA', 'ArrowLeft') ? 1 : 0) + ax, -1, 1);
     s.my = STB.clamp((key('KeyS', 'ArrowDown') ? 1 : 0) - (key('KeyW', 'ArrowUp') ? 1 : 0) + ay, -1, 1);
     s.steer = s.mx;
-    s.throttle = Math.max(key('KeyW', 'ArrowUp') ? 1 : 0, val(7), btn(0) ? 1 : 0, ay < -.3 ? -ay : 0);
+    s.throttle = Math.max(key('KeyW', 'ArrowUp') ? 1 : 0, val(7), ay < -.3 ? -ay : 0);
+    s.hop = key('Space') || btn(0);       // på cyklen: hop
+    s.attackBike = btn(2);                  // på cyklen: slå (kun gamepad X)
     s.brake = Math.max(key('KeyS', 'ArrowDown') ? 1 : 0, val(6), ay > .3 ? ay : 0);
     s.sprint = key('ShiftLeft', 'ShiftRight') || btn(1);
     s.interact = key('KeyE', 'KeyF') || btn(3);
@@ -41,7 +43,7 @@ STB.Input = class {
     s.confirm = key('Enter', 'NumpadEnter') || btn(0);
     s.radio = key('KeyR') || btn(5);
     s.up = key('ArrowUp', 'KeyW') || btn(12) || ay < -.5; s.down = key('ArrowDown', 'KeyS') || btn(13) || ay > .5;
-    for (const n of ['interact', 'attack', 'weapon', 'pause', 'map', 'confirm', 'radio', 'phone', 'up', 'down']) s[n + 'P'] = s[n] && !this.prev[n];
+    for (const n of ['interact', 'attack', 'weapon', 'pause', 'map', 'confirm', 'radio', 'phone', 'hop', 'attackBike', 'up', 'down']) s[n + 'P'] = s[n] && !this.prev[n];
     this.prev = s; this.state = s;
     return s;
   }

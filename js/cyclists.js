@@ -114,7 +114,7 @@
     for (const c of this.cyclists || []) {
       c.update(dt, this);
       const d = STB.dist(c.x, c.y, p.x, p.y);
-      if (d < 1.1 && p.mode === 'bike' && v > 8) { // Lea kører ind i en cyklist
+      if (d < 1.1 && p.mode === 'bike' && v > 8 && !(p.air > 0)) { // Lea kører ind i en cyklist
         const { ped } = this.dismountCyclist(c, true); ped.talk(STB.pick(STB.LINES.hit)); ped.timer = 2.5;
         p.vx *= .5; p.vy *= .5; p.spd = (p.spd || 0) * .5; this.audio && this.audio.thud();
         this.fx.push({ type: 'burst', x: c.x, y: c.y, t: .3 }); this.witnessCheck(1, 1, ped);

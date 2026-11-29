@@ -164,6 +164,7 @@ STB.Game = class {
     for (const c of this.cars) c.update(dt, this);
     this.collisions(dt);
     this.updateCombat(dt);
+    this.updateParts(dt);
     this.spawnT -= dt; if (this.spawnT <= 0) { this.spawn(false); this.spawnPolice(); this.spawnCyclists(false); this.spawnT = .5; }
     this.updateWanted(dt);
     this.updateMission(dt);
@@ -253,26 +254,34 @@ STB.Game = class {
         }
       }
       const b = p.bike, sp = b.spec, rain = this.env.rain;
+      // Cykelkunster: i luften (hop), skrid (Shift/B) og wheelie (W+S samtidig)
+      const air = p.air > 0;
+      const skid = !air && inp.sprint && STB.settings.bikeCtrl !== 'retning' && Math.abs(p.spd || 0) > 3;
+      const wheelie = !air && inp.throttle > 0 && inp.brake > 0 && (p.spd || 0) > 3;
       // Farten (p.spd) er en selvstændig værdi langs cyklens retning. Tidligere blev den regnet
       // ud fra den grebs-dæmpede hastighed, så accelerationen blev dæmpet dobbelt (næsten ingen fart i regn).
       if (p.spd === undefined) p.spd = p.vx * Math.cos(p.ang) + p.vy * Math.sin(p.ang);
       let speed = p.spd;
-      if (inp.throttle > 0) speed += sp.acc * inp.throttle * dt * (1 - Math.max(0, speed) / sp.max) * (1 - rain * .15);
-      if (inp.brake > 0) speed -= (speed > .2 ? 20 : 4) * inp.brake * dt;
+      if (!air && inp.throttle > 0) speed += sp.acc * inp.throttle * dt * (1 - Math.max(0, speed) / sp.max) * (1 - rain * .15);
+      if (!air && !wheelie && inp.brake > 0) speed -= (speed > .2 ? 20 : 4) * inp.brake * dt;
+      if (skid) speed -= Math.sign(speed) * 3.5 * dt;
       speed -= Math.sign(speed) * (.6 + Math.abs(speed) * .02) * dt;
       speed = STB.clamp(speed, -3, sp.max);
-      const turn = sp.turn * (1 - .35 * Math.abs(speed) / sp.max) * STB.clamp(Math.abs(speed) / 1.5, 0, 1);
-      p.ang += inp.steer * turn * dt * Math.sign(speed || 1);
+      const turn = sp.turn * (1 - .35 * Math.abs(speed) / sp.max) * STB.clamp(Math.abs(speed) / 1.5, 0, 1) * (skid ? 1.8 : 1);
+      if (air) p.spin = (p.spin || 0) + inp.steer * 12 * dt; // A/D i luften: drej rundt
+      else p.ang += inp.steer * turn * dt * Math.sign(speed || 1);
       // Vejgreb styrer kun, hvor hurtigt bevægelsen følger cyklens retning (skrid i regn), ikke farten
-      const grip = (rain > .3 ? 4 : 12) * (1 - rain * .2);
+      const grip = skid ? 1.4 : (rain > .3 ? 4 : 12) * (1 - rain * .2);
       const tvx = Math.cos(p.ang) * speed, tvy = Math.sin(p.ang) * speed;
-      const gk = Math.min(1, grip * dt), nvx = p.vx + (tvx - p.vx) * gk, nvy = p.vy + (tvy - p.vy) * gk;
+      const gk = air ? 0 : Math.min(1, grip * dt), nvx = p.vx + (tvx - p.vx) * gk, nvy = p.vy + (tvy - p.vy) * gk;
       const L = Math.hypot(nvx, nvy) || 1, mag = Math.abs(speed);
       p.vx = nvx / L * mag; p.vy = nvy / L * mag;
       if (!mag) { p.vx = 0; p.vy = 0; }
       const v = mag;
       const ox = p.x, oy = p.y;
+      this.world.ignoreLow = air; // i luften kan Lea hoppe over bænke
       this.move(p, p.vx * dt, p.vy * dt, .5);
+      this.world.ignoreLow = false;
       const moved = Math.hypot(p.x - ox, p.y - oy), want = v * dt;
       if (want > .02 && moved < want * .35) { // ramte noget for alvor
         if (v > 16) { p.spd = 0; this.crash('Av! Lige ind i muren.'); return; }
@@ -281,12 +290,14 @@ STB.Game = class {
       p.spd = speed;
       p.anim += dt * v * 1.5;
       b.x = p.x; b.y = p.y; b.ang = p.ang;
-      if (inp.interactP) this.dismount();
+      this.bikeFeel(dt, inp, { skid, wheelie, air, v, ox, oy });
+      if (p.mode !== 'bike') return;
+      if (inp.interactP && !(p.air > 0)) this.dismount();
       else if (this.places.fence && this.mission?.def.id !== 'm1' && b.stolen && STB.dist(p.x, p.y, this.places.fence.x, this.places.fence.y) < 5) {
         const price = this.fencePrice(b);
         this.prompt = `E: Sælg ${b.name.toLowerCase()} for ${STB.fmtKr(price)}`;
       }
-      if (inp.attackP && v < 2) this.attack();
+      if (inp.attackBikeP && v < 2) this.attack(); // gamepad X; mellemrum er hop på cyklen
       // pytter ved regn: sprøjt folk til
       if (rain > .5 && v > 7) for (const ped of this.peds) if (ped.state === 'walk' && STB.dist(ped.x, ped.y, p.x, p.y) < 2.2 && !ped.splashed) {
         ped.splashed = true; ped.scare(this, STB.pick(['Øv! Jeg er gennemblødt!', 'Mine nye sko!', 'Din klovn!']));
@@ -356,7 +367,7 @@ STB.Game = class {
     return price;
   }
   crash(txt) {
-    const p = this.player; p.hp -= 4; p.stun = .8; this.bubble(p.x, p.y, txt);
+    const p = this.player; p.hp -= 4; p.stun = .8; p.air = 0; p.h = 0; p.spin = 0; p.wheelT = 0; this.bubble(p.x, p.y, txt);
     const b = p.bike; if (b) { b.rider = null; p.bike = null; p.mode = 'foot'; this.world.freeSpot(p.x, p.y, .35); }
     p.vx *= -.3; p.vy *= -.3; this.audio && this.audio.thud();
   }
@@ -441,6 +452,7 @@ STB.Game = class {
     for (const ped of [...this.peds, ...this.cops]) {
       const d = STB.dist(ped.x, ped.y, p.x, p.y);
       if (d < .9 && ped.state !== 'down') {
+        if (p.air > 0) continue; // hopper hen over
         if (p.mode === 'bike' && v > 8) {
           ped.state = 'down'; ped.timer = 3; ped.hp -= v * 2; ped.talk(STB.pick(ped.cop ? ['Av! Det er vold mod tjenestemand!'] : STB.LINES.hit));
           if (ped.cop) this.addWanted(1, true);
@@ -450,7 +462,7 @@ STB.Game = class {
     }
     for (const c of this.cars) {
       const d = STB.dist(c.x, c.y, p.x, p.y);
-      if (d < 1.6) {
+      if (d < 1.6 && !(p.h > .9)) { // højt hop: over bilen
         const rel = Math.hypot(c.v * Math.cos(c.ang) - p.vx, c.v * Math.sin(c.ang) - p.vy);
         if (rel > 4 && p.stun <= 0) {
           p.hp -= Math.min(18, 4 + rel * .6); this.crash(STB.pick(['Av! Bilist!', 'Se dig dog for!', 'Ad, ad, ad!']));
@@ -647,6 +659,7 @@ STB.Game = class {
       g.fillStyle = '#ffe14d'; g.fillRect(Math.round(sx) - 1, Math.round(sy) - 1 + bob, 3, 1);
       if (Math.floor(t * 4) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(Math.round(sx) + 4, Math.round(sy) - 4 + bob, 1, 1); }
     }
+    this.drawBikeFeelGround(r);
     for (const b of this.bikes) if (!b.rider) b.draw(r);
     this.drawMissionStuff(r);
     this.drawHotdogs(r);
@@ -656,12 +669,13 @@ STB.Game = class {
     this.drawCombat(r);
     // Lea selv tegnes i fuld opløsning til sidst (drawPlayerSmooth), så hun ikke hopper pixelvis
     this.drawFx(r);
+    this.drawParts(r);
     for (const b of this.bubbles) if (b.follow) { b.x = b.follow.x; b.y = b.follow.y; }
   }
   drawOverlays(r) { }
   drawPlayerSmooth(r) {
     const p = this.player; if (!p) return;
-    if (p.mode === 'bike') { r.spriteScreen(p.bike.img, p.x, p.y, p.ang); r.spriteScreen(p.ride[Math.floor(p.anim) % 2], p.x, p.y, p.ang); }
+    if (p.mode === 'bike') { const h = p.h || 0, a = p.ang + (p.spin || 0), lift = p.wheelT > 0 ? .35 : 0; r.spriteScreen(p.bike.img, p.x, p.y, a, h + lift); r.spriteScreen(p.ride[Math.floor(p.anim) % 2], p.x, p.y, a, h + lift + .2); }
     else if (p.stun > 0) r.spriteScreen(p.downImg, p.x, p.y, p.ang);
     else r.spriteScreen(p.foot[Math.hypot(p.vx, p.vy) > .2 ? Math.floor(p.anim) % 4 : 0], p.x, p.y, p.ang);
   }

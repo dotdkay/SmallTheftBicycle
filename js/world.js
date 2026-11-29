@@ -52,7 +52,7 @@ STB.World = class {
     this.tallGrid = new STB.Grid(32);
     this.bridgeGrid = new STB.Grid(16);
     this.buildings = []; this.trees = []; this.lamps = []; this.bikeSpots = []; this.waters = [];
-    this.roads = []; this.poi = [];
+    this.roads = []; this.poi = []; this.benches = []; this.stepGrid = new STB.Grid(16);
     this.order = 0;
     this._build(d);
     this.carGraph = this._graph(r => r.st.car && !r.tunnel && r.sv !== 'parking_aisle' && r.sv !== 'driveway');
@@ -103,6 +103,7 @@ STB.World = class {
     }
     for (const n of d.nodes) {
       if (n.k === 'tree') this._tree(n.x, n.y, 1);
+      else if (n.k === 'bench') { const bn = { x: n.x, y: n.y, ang: STB.hash(n.x, n.y) * 6.283, type: 'bench' }; this.benches.push(bn); this.solidGrid.add({ type: 'bench', b: bn }, n.x - 1, n.y - 1, n.x + 1, n.y + 1); }
       else if (n.k === 'bp') this._bikeRow(n.x, n.y, STB.hash(n.x * 10, n.y * 10) < .5 ? 0 : Math.PI / 2, 5);
       else if (n.k === 'station') this.poi.push({ name: n.n || 'Station', x: n.x, y: n.y, k: 'station' });
       if (n.n && n.k !== 'station') this.poi.push({ name: n.n, x: n.x, y: n.y, k: 'node:' + (n.am || n.sh || n.k) });
@@ -185,6 +186,7 @@ STB.World = class {
     const r = { cat: 'road', st, kind: it.k, w, pts: it.g, name: it.n, tunnel: !!it.tu, bridge: !!it.br, sv: it.sv, ow: !!it.ow };
     if (r.tunnel) return;
     this.roads.push(r);
+    if (it.k === 'steps') for (let i = 0; i + 3 < it.g.length; i += 2) { const s = { ax: it.g[i], ay: it.g[i + 1], bx: it.g[i + 2], by: it.g[i + 3] }; this.stepGrid.add(s, Math.min(s.ax, s.bx) - 2, Math.min(s.ay, s.by) - 2, Math.max(s.ax, s.bx) + 2, Math.max(s.ay, s.by) + 2); }
     const bb = STB.bbox(it.g);
     this._addRender(r, bb, w / 2 + st.side + 1);
     if (r.bridge) {
@@ -305,8 +307,10 @@ STB.World = class {
       const a = i * Math.PI / 4;
       if (this.isBlockedStatic(x + Math.cos(a) * r, y + Math.sin(a) * r)) return true;
     }
-    for (const o of this.solidGrid.cellAt(Math.floor(x / 16), Math.floor(y / 16)))
+    for (const o of this.solidGrid.cellAt(Math.floor(x / 16), Math.floor(y / 16))) {
       if (o.type === 'tree' && Math.hypot(o.t.x - x, o.t.y - y) < r + .45) return true;
+      if (o.type === 'bench' && !this.ignoreLow && Math.hypot(o.b.x - x, o.b.y - y) < r + .55) return true;
+    }
     return false;
   }
   inWater(x, y) {

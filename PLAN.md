@@ -28,7 +28,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
 
 ## Faserne
 
-### Fase 1 – Cykelfølelse
+### Fase 1 – Cykelfølelse ✅ (29. nov)
 - **Hop** (tastatur: mellemrum på cyklen; gamepad: A). Over kantsten, bænke, pytter og fodgængere. Højere hop med optræk.
 - **Skrid** (Shift / B) med bremsespor på asfalten. Længere skrid i regn.
 - **Tricks i luften:** 360 (A/D), wheelie (hold S+W), "no hands" (Q). Landing er rolig, og et dårligt landet trick giver et sjovt væltepunkt.

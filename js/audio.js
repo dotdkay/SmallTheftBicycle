@@ -84,5 +84,9 @@ STB.Audio = class {
   honk() { if (!this.ctx) return; const t = this.now(); this.tone('square', 330, t, .3, .08); this.tone('square', 415, t, .3, .06); }
   shot(hostile) { if (!this.ctx) return; const t = this.now(); this.noise(t, .12, hostile ? .35 : .6, 1200); this.tone('square', hostile ? 180 : 240, t, .08, .15, null, 60); }
   whoosh() { if (!this.ctx) return; const t = this.now(); this.noise(t, .8, .5, 500, null, 'lowpass'); }
+  hop(big) { if (!this.ctx) return; const t = this.now(); this.tone('square', big ? 220 : 300, t, big ? .25 : .15, .08, null, big ? 660 : 600); }
+  land() { if (!this.ctx) return; const t = this.now(); this.noise(t, .08, .25, 500); this.tone('sine', 110, t, .1, .25, null, 60); }
+  trick() { if (!this.ctx) return; const t = this.now(); [784, 1047, 1319].forEach((f, i) => this.tone('triangle', f, t + i * .05, .12, .09)); }
+  skid() { if (!this.ctx) return; this.noise(this.now(), .18, .12, 2400); }
   train() { if (!this.ctx) return; const t = this.now(); this.tone('triangle', 660, t, .35, .15); this.tone('triangle', 523, t + .35, .5, .15); for (let i = 0; i < 6; i++) this.noise(t + .9 + i * .35, .12, .3, 600); }
 };

@@ -104,6 +104,12 @@ STB.HUD = class {
     }
     // minikort
     this.minimap(g, u);
+    // stil-combo
+    if (G.combo) {
+      const c = G.combo, line = c.parts.slice(-5).join(' + '), tot = Math.round(c.total * (c.mult || 1));
+      this.text(g, line, W / 2, 30 * u, 4 * u, '#ffffff', 'center');
+      this.text(g, 'STIL ' + tot + (c.mult > 1 ? '  x' + c.mult.toFixed(1) : ''), W / 2, 37 * u, 5 * u, '#9fe0a0', 'center');
+    }
     // sms
     if (G.sms) this.drawSms(g, u, G.sms);
     // mål og prompt
