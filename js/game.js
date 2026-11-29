@@ -549,8 +549,8 @@ STB.Game = class {
     // hjem: gem og hvil
     const home = this.places.home, p = this.player, inp = this.input.state;
     if (home && this.worldName === 'hillerod' && p.mode === 'foot' && STB.dist(p.x, p.y, home.x, home.y) < 3) {
-      this.prompt = this.wanted > 0 ? 'Ryst politiet af først!' : this.env.night > .5 ? 'E: Sov til i morgen og gem' : 'E: Gem spillet hos Lea';
-      if (inp.interactP && this.wanted === 0) { this.player.hp = 100; if (this.env.night > .5) { this.day += this.clock > 12 ? 1 : 0; this.clock = 7.5; this.updateEnv(0); this.bigFlash = { text: 'GODMORGEN, LEA', col: '#ffe14d', t: 3, T: 3, sub: 'Dag ' + this.day + ' i Hillerød' }; } this.save(); }
+      this.prompt = this.wanted > 0 ? 'Ryst politiet af først!' : 'E: Gå ind hos Lea';
+      if (inp.interactP && this.wanted === 0) { if (this.ui && this.ui.openHome) this.ui.openHome(); else this.homeRest(this.env.night > .5); }
     }
     // S-toget
     const plat = this.places.platform;
@@ -580,8 +580,8 @@ STB.Game = class {
     }
     // Kvikk Lunsj gemt rundt omkring
     for (const k of this.kvikkSpots()) {
-      if (this.flags['kv' + k.id]) continue;
-      if (STB.dist(p.x, p.y, k.x, k.y) < 1.6) {
+      if (this.flags['kv' + k.id] || (k.air && !(p.h > .25))) continue;
+      if (STB.dist(p.x, p.y, k.x, k.y) < (k.air ? 2.4 : 1.6)) {
         this.flags['kv' + k.id] = 1; this.kvikk++;
         this.showFlash('KVIKK LUNSJ!', this.flags.allerod ? 'Giv den til Kæden i Allerød' : 'Gem den. Nogen vil betale godt for den', '#ff8a6a');
         this.audio && this.audio.pickup();
@@ -656,7 +656,7 @@ STB.Game = class {
       g.fillStyle = m.col + '33'; g.fill();
     }
     for (const k of this.kvikkSpots()) {
-      if (this.flags['kv' + k.id]) continue;
+      if (this.flags['kv' + k.id] || k.air) continue;
       const [sx, sy] = r.P(k.x, k.y), bob = Math.round(Math.sin(t * 3) * 1.5);
       g.fillStyle = '#000'; g.fillRect(Math.round(sx) - 4, Math.round(sy) - 2 + bob, 9, 5);
       g.fillStyle = '#c0392b'; g.fillRect(Math.round(sx) - 3, Math.round(sy) - 1 + bob, 7, 3);

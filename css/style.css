@@ -66,3 +66,6 @@ button:hover, button:focus-visible { background: var(--pink); color: #000; outli
 .coll { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 13px; color: var(--muted); }
 .coll .got { color: #9fe0a0; }
 .own { font-size: 13px; color: #9fe0a0; margin: 0 0 6px; }
+#home { z-index: 22; }
+.homepanel canvas { display: block; width: 100%; max-width: 600px; margin: 0 auto 6px; image-rendering: pixelated; border: 3px solid #000; }
+.garagepanel button:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }

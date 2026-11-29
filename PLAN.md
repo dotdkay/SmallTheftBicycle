@@ -92,7 +92,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
   - Fjederben: højere hop.
   - Hundevenlig: hunde gør ikke.
 
-### Fase 6 – Opdag og saml
+### Fase 6 – Opdag og saml ✅ (29. nov)
 - **20 cykelkunst-steder:** skjulte hop og ramper med stjerner, fx "Spring over Slotsgraven". Uden tidsgrænse.
 - **Kvikk Lunsj på svære steder**, som kræver hop og ruter.
 - **Bedrifter (ca. 30):** "Stjal 100 cykler", "Sprøjtede 20 folk til", "Klappede 25 hunde", "Rundt om Slottet 10 gange".
