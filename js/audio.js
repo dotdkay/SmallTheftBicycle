@@ -88,5 +88,7 @@ STB.Audio = class {
   land() { if (!this.ctx) return; const t = this.now(); this.noise(t, .08, .25, 500); this.tone('sine', 110, t, .1, .25, null, 60); }
   trick() { if (!this.ctx) return; const t = this.now(); [784, 1047, 1319].forEach((f, i) => this.tone('triangle', f, t + i * .05, .12, .09)); }
   skid() { if (!this.ctx) return; this.noise(this.now(), .18, .12, 2400); }
+  blip(pitch, n) { if (!this.ctx) return; const t = this.now(); for (let i = 0; i < n; i++) this.tone('square', 300 * pitch * (1 + (Math.random() - .5) * .35), t + i * .07, .05, .035); }
+  trainPass() { if (!this.ctx) return; const t = this.now(); for (let i = 0; i < 8; i++) this.noise(t + i * .3, .15, .12, 500); this.tone('triangle', 880, t, .2, .05); this.tone('triangle', 660, t + .25, .3, .05); }
   train() { if (!this.ctx) return; const t = this.now(); this.tone('triangle', 660, t, .35, .15); this.tone('triangle', 523, t + .35, .5, .15); for (let i = 0; i < 6; i++) this.noise(t + .9 + i * .35, .12, .3, 600); }
 };

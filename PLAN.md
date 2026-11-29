@@ -102,7 +102,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
   - Trofævæg med cykelsamling, avisudklip, Kvikk Lunsj-pyramide og postkort.
   - Ting man kan købe: sofa, pladespiller, planter og en kat.
 
-### Fase 7 – Liv i byen
+### Fase 7 – Liv i byen ✅ (29. nov)
 - **S-tog** kører på skinnerne i begge byer. **Busser** holder ved stationen.
 - **Dyr:** svaner på Slotssøen, katte på tagene, krager og egern.
 - **Flere slags folk:** børn, joggere, løbehjul, turister med kamera ved Slottet og ældre med rollator.
