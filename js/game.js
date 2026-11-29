@@ -489,7 +489,7 @@ STB.Game = class {
       if (far(b, 210)) { if (b.spot) b.spot.bike = null; return false; }
       return true;
     });
-    const pedTarget = Math.round((26 - 14 * night) * (1 - .55 * rain));
+    const pedTarget = Math.round(26 * (STB.rhythm ? STB.rhythm(this.clock).ped : 1 - .55 * night) * (1 - .55 * rain));
     const carTarget = Math.round(13 - 6 * night);
     const tryNode = (graph, minD) => {
       for (let k = 0; k < 6; k++) {
@@ -509,6 +509,7 @@ STB.Game = class {
     const unlockP = .08 + .3 * night;
     for (const s of w.bikeSpots) {
       if (s.bike || s.taken || STB.dist(s.x, s.y, p.x, p.y) > 150) continue;
+      if (night > .5 && STB.hash(s.x * 7, s.y * 3) < .5) continue; // om natten er ejerne cyklet hjem
       const h = STB.hash(s.x * 13, s.y * 17);
       const b = new STB.Bike(s.x, s.y, s.a, STB.randomBikeType(h), STB.randomBikeCol(STB.hash(s.y, s.x)), Math.random() > unlockP);
       b.spot = s; b.world = this.worldName; s.bike = b; this.bikes.push(b);

@@ -84,7 +84,7 @@
   G.spawnCyclists = function (initial) {
     const w = this.world, p = this.player;
     this.cyclists = (this.cyclists || []).filter(c => c.keep || STB.dist(c.x, c.y, p.x, p.y) < 200);
-    const target = Math.round(10 * (1 - .65 * this.env.night) * (1 - .7 * this.env.rain));
+    const target = Math.round(10 * (STB.rhythm ? STB.rhythm(this.clock).cyc : 1 - .65 * this.env.night) * (1 - .7 * this.env.rain));
     for (let k = 0; k < 4 && this.cyclists.length < target; k++) {
       const a = Math.random() * 7, d = (initial ? 20 : 60) + Math.random() * 80;
       const n = w.nearestNode(w.pedGraph, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 40);

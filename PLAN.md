@@ -37,7 +37,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
 - **Sjove vælt:** Lea flyver af med "Ups!", rejser sig og er klar igen. Ingen reparationer.
 - **Juice:** støv, vandsprøjt, fartstriber ved høj fart, klokkelyd og "WHEEE!"-tekst.
 
-### Fase 2 – Byen reagerer
+### Fase 2 – Byen reagerer ✅ (29. nov)
 - **Varmekort:** hvert kvarter husker Leas tyverier i nogle spil-dage.
   - Flere låse, kæder og alarmer.
   - "Nabohjælp"-skilte på lygtepælene.
