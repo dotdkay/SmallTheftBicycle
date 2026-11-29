@@ -20,6 +20,14 @@
     $('btnQuit').onclick = () => { G.save(true); location.reload(); };
     // Testparametre: ?start&klok=22&regn&sted=slot&cykel
     const q = new URLSearchParams(location.search);
+    // ?gammelsave: indlæs et gemt spil som det så ud før fase 5–9 (test af bagudkompatibilitet)
+    if (q.has('gammelsave')) {
+      const old = { v: 1, world: 'hillerod', x: 0, y: 0, hp: 80, money: 5000, clock: 14, day: 9, kvikk: 1, missionIdx: 21, flags: { allerod: true, heistDone: true, kvikkGiven: 3, kvhillerod0: 1, garage: [{ type: 'racer', col: '#c03030', up: { gear: 1 }, deco: {} }], types: { city: 1, racer: 1, bmx: 1 }, news: [{ text: 'Mystisk cykeltyv set i Hillerød', day: 1, clock: 10 }], heat: {}, hintBike: 1 }, stats: { stolen: 60, sold: 30, dogsPetted: 3, falls: 25, style: 4000, sideJobs: 4 }, weapons: ['fist', 'bat', 'cutter'], ammo: {}, rain: 0, smsLog: [] };
+      const h = G.worlds.hillerod; old.x = h.W / 2; old.y = h.H / 2;
+      localStorage.setItem(STB.SAVE_KEY, JSON.stringify(old)); G.loadGame();
+      for (let i = 0; i < 30 * 12; i++) { G.time += 1 / 30; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); }
+      console.log('GAMMELSAVE mission', G.mission && G.mission.def.id, '| rygte', JSON.stringify(G.flags.rep), '| bedrifter', Object.keys(G.flags.ach || {}).length, '| dagens', G.flags.daily && G.flags.daily.tasks.length, '| årstid', G.season(), '| gemt', G.save(true));
+    }
     if (q.has('start')) {
       G.newGame();
       if (q.get('klok')) G.clock = +q.get('klok');

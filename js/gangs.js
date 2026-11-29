@@ -229,7 +229,7 @@
     btn.dataset.tab = 'bander'; btn.textContent = 'Bander'; btn.onclick = () => { this.tab = 'bander'; this.renderPhone(); };
     tabs.appendChild(btn);
   };
-  U.switchTab = function () { this.tab = { sms: 'journal', journal: 'saml', saml: 'bander', bander: 'avis', avis: 'sms' }[this.tab] || 'sms'; this.renderPhone(); };
+  U.switchTab = function () { this.tab = { sms: 'journal', journal: 'avis', avis: 'saml', saml: 'bander', bander: 'sms' }[this.tab] || 'sms'; this.renderPhone(); };
   U.renderPhone = function () {
     if (this.tab !== 'bander') return baseRender.call(this);
     const Gm = this.G, c = this.phone.querySelector('#phoneContent'), R = Gm.rep(), S = Gm.flags.skills || {};

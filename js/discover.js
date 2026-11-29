@@ -89,6 +89,11 @@
       got[a.id] = this.day; this.money += 100;
       this.achQueue = (this.achQueue || []).concat(a);
     }
+    // mange på én gang (fx et gammelt gemt spil): saml dem i ét banner
+    if (this.achQueue && this.achQueue.length > 3) {
+      const n = this.achQueue.length; this.achQueue = [];
+      this.achShow = { a: { name: n + ' bedrifter på én gang', desc: 'Se dem i telefonen under Samling.  +' + n * 100 + ' KR samlet' }, t: 4, sum: true }; this.audio && this.audio.trick(); return;
+    }
     if (this.achQueue && this.achQueue.length && !(this.achShow && this.achShow.t > 0)) {
       const a = this.achQueue.shift(); this.achShow = { a, t: this.achQueue.length > 1 ? 2 : 4 };
       this.audio && this.audio.trick();
@@ -325,7 +330,7 @@
       const a = Math.min(1, G.achShow.t * 2, (4 - G.achShow.t) * 4), bw = 150 * u, x = W / 2 - bw / 2, y = 44 * u;
       g.globalAlpha = a; g.fillStyle = 'rgba(10,10,20,.85)'; g.fillRect(x, y, bw, 22 * u); g.fillStyle = '#ffe14d'; g.fillRect(x, y, bw, u); g.fillRect(x, y + 21 * u, bw, u);
       this.text(g, 'BEDRIFT: ' + G.achShow.a.name.toUpperCase(), W / 2, y + 4 * u, 4 * u, '#ffe14d', 'center');
-      this.text(g, G.achShow.a.desc + '  +100 KR', W / 2, y + 12 * u, 3 * u, '#fff', 'center');
+      this.text(g, G.achShow.a.desc + (G.achShow.sum ? '' : '  +100 KR'), W / 2, y + 12 * u, 3 * u, '#fff', 'center');
       g.globalAlpha = 1;
     }
     if (G.camFlash > 0) { g.fillStyle = `rgba(255,255,255,${G.camFlash * .8})`; g.fillRect(0, 0, W, g.canvas.height); }
