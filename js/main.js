@@ -42,6 +42,7 @@
           const m = G.side || G.mission; if (!m) return false;
           const t = m.target, obj = m.objective || '';
           G.wanted = 0; G.heat = 0; G.player.hp = 100;
+          if (G.choice) { const v = (q.get('valg') || 'a'), i = (G._vi = (G._vi || 0) + 1) - 1; const k = v[Math.min(i, v.length - 1)]; console.log('AUTOTEST valg', G.choice.id, k); G.resolveChoice(k); run(.2); return true; }
           if (/S-toget/.test(obj) && t) { tp(t.x, t.y); G.money += 24; G.takeTrain(); run(.35); return true; }
           if (/Stjæl en cykel|Skaf en racer/.test(obj) && (!t || /gågaden/.test(obj))) { if (t) { tp(t.x, t.y); run(.2); } const want = /racer/.test(obj) ? ['racer', 'el'] : null; const b = G.bikes.filter(x => !x.rider && !x.mine && (!want || want.includes(x.type))).sort((a, c) => STB.dist(a.x, a.y, G.player.x, G.player.y) - STB.dist(c.x, c.y, G.player.x, G.player.y))[0]; if (b) { tp(b.x, b.y); if (G.player.mode === 'bike') G.dismount(); b.locked = false; G.mount(b); } else if (want) G.giveBike('racer'); run(.35); return true; }
           if (/hop på en cykel|på cykel/i.test(obj) && G.player.mode === 'foot') G.giveBike('city');
@@ -111,6 +112,7 @@
         if (v === 'tlf') { G.ui.toggle('phone'); G.ui.tab = 'bander'; G.ui.renderPhone(); }
       }
       if (q.get('fest')) { if (q.get('dag')) G.day = +q.get('dag'); if (q.get('kl')) G.clock = +q.get('kl'); const F = G.festSpots(), at = F[q.get('fest')] || F.torv; G.player.x = G.world.freeSpot(at.x + 3, at.y + 5, .4)[0]; G.player.y = at.y + 5; G.cam.x = at.x; G.cam.y = at.y; G.lead = { x: 0, y: 0 }; G.ui.toggle(null); for (let i = 0; i < 30 * 3; i++) { G.time += 1 / 30; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); } console.log('FEST', G.eventNow(), 'raketter', (G.rockets || []).length, 'årstid', G.season()); }
+      if (q.has('valgvis')) { G.mission = null; G.missionDelay = 1e9; G.ask({ id: 'x', title: 'Fru Hansen græder over sin cykel', a: 'Giv cyklen tilbage', b: 'Kør den til Lyssky Lars', done() {} }); }
       if (q.get('stjerne')) { const s = G.artStars()[+q.get('stjerne')]; G.player.x = G.world.freeSpot(s.x - 4, s.y + 3, .4)[0]; G.player.y = s.y + 3; G.cam.x = s.x; G.cam.y = s.y; G.lead = { x: 0, y: 0 }; }
       if (q.has('anholdt')) { G.money = 400; G.busted(); }
       if (q.has('pølse')) { const s = G.hotdogStands()[0]; G.player.x = s.x + 1.5; G.player.y = s.y; G.player.hp = 50; G.input.state = { interactP: true }; G.updateHotdogs(); console.log('PØLSE liv', G.player.hp, 'penge', G.money, 'vogne', G.hotdogStands().length); G.input.state = {}; G.cam.x = s.x; G.cam.y = s.y; }
@@ -160,6 +162,17 @@
         if (G.sms) console.log('SMS:', G.sms.text);
         console.log('Klokken', G.clock.toFixed(2), 'mission', G.mission && G.mission.def.id, 'mål:', G.objective, 'peds', G.peds.length, 'biler', G.cars.length, 'cykler', G.bikes.length, 'cyklister', (G.cyclists || []).length, 'tog', (G.trains || []).length, 'tog i alt', G.trainsSeen || 0, 'skinner', G.railLines().length, 'svaner', (G.swans || []).length, 'krager', (G.crows || []).length, 'katte', (G.world.cats || []).length, 'busser', G.cars.filter(c => c.bus).length, 'typer', JSON.stringify(G.peds.reduce((o, p) => (o[p.variant] = (o[p.variant] || 0) + 1, o), {})));
       }
+    }
+    if (q.has('prof') && G.player) {
+      const T = {}, wrap = (obj, n, label) => { const f = obj[n]; if (typeof f !== 'function') return; obj[n] = function () { const t = performance.now(); const r = f.apply(this, arguments); T[label || n] = (T[label || n] || 0) + performance.now() - t; return r; }; };
+      ['updateEnv', 'updatePlayer', 'updateCyclists', 'collisions', 'updateCombat', 'updateParts', 'spawn', 'spawnPolice', 'spawnCyclists', 'updateWanted', 'updateMission', 'updateKaeden', 'updateHotdogs', 'countStats', 'updateStars', 'updatePostcards', 'checkAchievements', 'updateDaily', 'updateGangs', 'updateEvents', 'updateRockets', 'updateChoice', 'updateGarage', 'decayHeat', 'updateOwners', 'drawEntities', 'drawOverlays', 'drawHotdogs', 'sideStarts', 'updateShops', 'extraMarkers'].forEach(n => wrap(G, n));
+      wrap(G.renderer, 'lighting'); wrap(G.renderer, 'draw', 'R.draw'); wrap(G.hud, 'draw', 'HUD');
+      const pu = STB.Ped.prototype.update; STB.Ped.prototype.update = function (a, b) { const t = performance.now(); const r = pu.call(this, a, b); T.peds = (T.peds || 0) + performance.now() - t; return r; };
+      const cu = STB.Car.prototype.update; STB.Car.prototype.update = function (a, b) { const t = performance.now(); const r = cu.call(this, a, b); T.cars = (T.cars || 0) + performance.now() - t; return r; };
+      const N = 150, t0 = performance.now();
+      for (let i = 0; i < N; i++) { G.time += 1 / 30; G.update(1 / 30, { mx: 0, my: 0, steer: .3, throttle: 1, brake: 0 }); G.renderer.draw(G); G.hud.draw(G.renderer.sctx); }
+      console.log('PROF i alt ms/frame', ((performance.now() - t0) / N).toFixed(2));
+      console.log('PROF ' + Object.entries(T).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + (v / N).toFixed(2)).join(' | '));
     }
     if (q.has('bench') && G.player) {
       const t0 = performance.now(), n = 40;

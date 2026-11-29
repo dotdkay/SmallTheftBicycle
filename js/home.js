@@ -142,8 +142,8 @@
   // ---------- Gamepad og piletaster i menuerne (garage og lejlighed) ----------
   let prevPad = {};
   function navMenus(ui) {
-    if (!ui || !['home', 'garage'].includes(ui.open)) { prevPad = {}; return; }
-    const root = ui.open === 'home' ? ui.home : ui.garage;
+    if (!ui || !['home', 'garage', 'ending', 'credits'].includes(ui.open)) { prevPad = {}; return; }
+    const root = ui.open === 'home' ? ui.home : ui.open === 'garage' ? ui.garage : document.getElementById(ui.open); if (!root) return;
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     let p = null; for (const q of pads) if (q && q.connected) { p = q; break; }
     if (!p) return;
@@ -156,7 +156,7 @@
     if (pr('down')) { i = (i + 1) % btns.length; btns[i].focus(); btns[i].scrollIntoView({ block: 'nearest' }); }
     if (pr('up')) { i = i <= 0 ? btns.length - 1 : i - 1; btns[i].focus(); btns[i].scrollIntoView({ block: 'nearest' }); }
     if (pr('a')) { if (i < 0) btns[0].focus(); else { const act = btns[i].dataset.act, k = btns[i].dataset.k, ix = btns[i].dataset.i; btns[i].click(); setTimeout(() => { const nb = [...root.querySelectorAll('button')].find(x => x.dataset.act === act && x.dataset.k === k && x.dataset.i === ix) || root.querySelector('button'); nb && nb.focus(); }, 0); } }
-    if (pr('back')) ui.toggle(null);
+    if (pr('back')) { if (ui.open === 'ending' || ui.open === 'credits') { const b0 = root.querySelector('button'); b0 && b0.click(); } else ui.toggle(null); }
   }
   addEventListener('keydown', e => {
     const ui = window.game && window.game.ui; if (!ui || !['home', 'garage'].includes(ui.open)) return;

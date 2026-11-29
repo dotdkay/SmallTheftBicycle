@@ -149,7 +149,7 @@
     let placed = 0;
     for (let tries = 0; tries < 400 && placed < Math.floor(n / 4); tries++) {
       const t = trees[Math.floor(rnd() * trees.length)]; if (!t) break;
-      const nb = trees.filter(o => STB.dist(o.x, o.y, t.x, t.y) < 7).length;
+      const nb = w.tallGrid.query(t.x - 7, t.y - 7, t.x + 7, t.y + 7).filter(o => o.type === 'tree').length;
       if (nb < 4 || out.some(o => STB.dist(o.x, o.y, t.x, t.y) < 150)) continue;
       const k = out[n - 1 - nAir - placed], [fx, fy] = w.freeSpot(t.x + .9, t.y + .4, .4); if (STB.dist(fx, fy, t.x, t.y) > 2.5) continue; k.x = fx; k.y = fy; k.tree = true; placed++;
     }

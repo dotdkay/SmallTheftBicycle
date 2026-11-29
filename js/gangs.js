@@ -130,7 +130,7 @@
     this.gangT = (this.gangT || 0) - dt; if (this.gangT > 0) return; this.gangT = 1.5;
     this.rep(); this.checkSkills();
     for (const t of this.gangTurf()) {
-      const d = STB.dist(p.x, p.y, t.x, t.y), crew = this.cops.filter(c => c.gang === t.gang && c.hp > 0);
+      const d = STB.dist(p.x, p.y, t.x, t.y), crew = this.cops.filter(c => c.gang === t.gang && c.hp > 0 && !c.mission);
       if (d < t.r * .5 && !crew.length && !this.mission?.def.noGangs) {
         for (let i = 0; i < 3; i++) {
           const a = i * 2.1, [x, y] = this.world.freeSpot(t.x + Math.cos(a) * 4, t.y + Math.sin(a) * 4, .4);

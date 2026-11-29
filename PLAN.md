@@ -109,7 +109,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
 - **Klap hunden:** E ved en hund giver et hjerte og "Gode hund!". Hunde kan ikke komme til skade.
 - **Bip-tale:** talebobler siger sjove bip i forskellig tonehøjde for hver figur.
 
-### Fase 8 – Historie og valg
+### Fase 8 – Historie og valg ✅ (29. nov)
 - **Valg i missioner:** fx "Giv cyklen tilbage til den gamle dame eller sælg den?". Valget ændrer replikker, rygte og avisen.
 - **Figurer, der går igen:** Lyssky Lars, Pizzamanden, Dommeren, Hørsholm-Henrik og den gamle dame med den røde damecykel.
 - **Del 4 af historien:** bandekrigen mellem de tre bander, hvor Lea vælger side. Flere udgange.
