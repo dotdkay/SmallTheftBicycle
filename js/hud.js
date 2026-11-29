@@ -80,6 +80,7 @@ STB.HUD = class {
       A.bmp(g, A.BMP.star, x + u, 16 * u + u, u, '#000');
       A.bmp(g, A.BMP.star, x, 16 * u, u, on ? (blink ? '#fff' : '#ffe14d') : '#6a6a6a');
     }
+    if (G.wanted > 0) this.text(g, G.hidden ? 'SKJULT ' + G.hidden.toUpperCase() : 'GEM DIG: TRÆER, CARPORTE, CYKELSTATIVER, MYLDER', W - 8 * u, 25 * u, 3 * u, G.hidden ? '#9fe0a0' : '#aab', 'right');
     if (G.kvikk) { A.bmp(g, A.BMP.choc, W - 8 * u - 45 * u, 26 * u, u, '#c0392b'); this.text(g, 'x' + G.kvikk, W - 8 * u - 37 * u, 26 * u, 4 * u, '#fff'); }
     // ur
     const hh = Math.floor(G.clock), mm = Math.floor((G.clock - hh) * 60);

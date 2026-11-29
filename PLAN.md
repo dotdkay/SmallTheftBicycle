@@ -49,7 +49,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
   - Caféliv om eftermiddagen og tomme gader om natten.
   - Cyklerne holder dér, hvor ejerne er: ved stationen om dagen og ved husene om natten.
 
-### Fase 3 – Låse og politi
+### Fase 3 – Låse og politi ✅ (29. nov)
 - **Låsetyper:**
   - Wirelås: let.
   - Ringlås: middel.

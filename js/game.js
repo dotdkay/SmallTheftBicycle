@@ -329,15 +329,18 @@ STB.Game = class {
     const p = this.player, b = this.nearestBike(1.8);
     if (!b) { p.lockT = 0; return; }
     if (b.locked) {
-      const tool = this.weapons.includes('cutter');
-      const need = tool ? .9 : 3.2;
-      this.prompt = tool ? 'Hold E: Klip låsen' : 'Hold E: Rusk låsen op';
+      // Låsetyper (se STB.LOCKS): tid med hænder / med boltsaks, og om de larmer
+      const L = STB.lockOf ? STB.lockOf(this, b) : { name: 'låsen', hands: 3.2, cutter: .9, noise: 1 };
+      const tool = this.weapons.includes('cutter'), skill = this.skillMul ? this.skillMul('lock') : 1;
+      if (!tool && !L.hands) { this.prompt = `${L.Name} – kræver en boltsaks (Lyssky Lars)`; p.lockT = 0; return; }
+      const need = (tool ? L.cutter : L.hands) * skill;
+      this.prompt = `Hold E: ${tool ? 'Klip' : 'Rusk'} ${L.name} op (${need.toFixed(1)} sek)`;
       if (inp.interact) {
         p.lockT = (p.lockT || 0) + dt; this.progress = p.lockT / need;
         p.ang = Math.atan2(b.y - p.y, b.x - p.x);
-        this.witnessCheck(dt, tool ? .7 : 1.2);
+        this.witnessCheck(dt, (tool ? .7 : 1.2) * L.noise);
         if (Math.random() < dt * 3) this.audio && this.audio.lock(tool);
-        if (p.lockT >= need) { b.locked = false; p.lockT = 0; this.mount(b); }
+        if (p.lockT >= need) { b.locked = false; p.lockT = 0; if (L.gps && this.gpsAlarm) this.gpsAlarm(b); this.mount(b); }
       } else p.lockT = 0;
     } else {
       this.prompt = `E: Tag ${b.name.toLowerCase()}`;
