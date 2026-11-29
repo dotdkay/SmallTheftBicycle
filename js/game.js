@@ -429,7 +429,7 @@ STB.Game = class {
     if (this.wanted <= 0) return;
     this.heatT = (this.heatT || 0) + dt;
     const sight = (55 - 25 * this.env.night) * (1 - .3 * this.env.rain), p = this.player;
-    const copsNear = this.cars.some(c => c.police && STB.dist(c.x, c.y, p.x, p.y) < sight) || this.cops.some(c => c.state !== 'down' && STB.dist(c.x, c.y, p.x, p.y) < sight * .6);
+    const copsNear = this.cars.some(c => c.police && STB.dist(c.x, c.y, p.x, p.y) < sight) || this.cops.some(c => c.state !== 'down' && c.kind !== 'thug' && c.kind !== 'boss' && STB.dist(c.x, c.y, p.x, p.y) < sight * .6);
     if (!copsNear && this.heatT > 25 + this.wanted * 6) { this.wanted--; this.heat = this.wanted; this.heatT = 0; if (!this.wanted) this.showFlash('DU ER FRI', 'Politiet har glemt dig', '#9fe0a0'); }
   }
   wasted() {

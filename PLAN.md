@@ -78,7 +78,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
   - Mountainbike
 - **Cykelsamling:** en liste over alle typer. Hvor mange har du stjålet?
 
-### Fase 5 – Bander, rygte og evner
+### Fase 5 – Bander, rygte og evner ✅ (29. nov)
 - **Tre bander, der er tydeligt forskellige:**
   - **Kæden:** lyssky, pink og sort, Kvikk Lunsj.
   - **Ringklokkerne:** røde jakker, larmende klokker og BMX, Hillerød Nord.

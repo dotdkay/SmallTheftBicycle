@@ -99,6 +99,17 @@
         const c = G.postcardSpots()[0]; if (c) { G.dismount(); G.player.x = c.x; G.player.y = c.y; G.prompt = null; G.input.state = { interactP: true }; G.updatePostcards(); G.input.state = {}; console.log('OPDAG postkort', JSON.stringify(G.flags.cards)); }
         if (q.get('opdag') === 'tlf') { G.ui.toggle('phone'); G.ui.tab = 'saml'; G.ui.renderPhone(); }
       }
+      if (q.has('bander')) {
+        console.log('BANDER kvarterer', JSON.stringify(G.gangTurf().map(t => ({ g: t.gang, x: Math.round(t.x), y: Math.round(t.y) }))), 'rygte', JSON.stringify(G.rep()), 'HQ', !!G.places.ringHQ, !!G.places.horsHQ);
+        const v = q.get('bander'), t = G.gangTurf().find(t => t.gang === (v === 'hors' ? 'hors' : 'ring'));
+        if (v === 'fjende') G.addRep('ring', -60);
+        G.player.x = t.x + 6; G.player.y = t.y + 4; G.cam.x = G.player.x; G.cam.y = G.player.y; G.lead = { x: 0, y: 0 };
+        for (let i = 0; i < 30 * 4; i++) { G.time += 1 / 30; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); }
+        console.log('BANDER folk', G.cops.filter(c => c.gang).map(c => c.gang + (c.aggro ? '!' : '')).join(','), 'liv', Math.round(G.player.hp));
+        G.stats.km = 20; G.stats.dogsPetted = 20; G.gangT = 0; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); G.gangT = 0; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); console.log('BANDER evner', JSON.stringify(G.flags.skills));
+        if (v === 'kort') G.bigMap = true;
+        if (v === 'tlf') { G.ui.toggle('phone'); G.ui.tab = 'bander'; G.ui.renderPhone(); }
+      }
       if (q.get('stjerne')) { const s = G.artStars()[+q.get('stjerne')]; G.player.x = G.world.freeSpot(s.x - 4, s.y + 3, .4)[0]; G.player.y = s.y + 3; G.cam.x = s.x; G.cam.y = s.y; G.lead = { x: 0, y: 0 }; }
       if (q.has('anholdt')) { G.money = 400; G.busted(); }
       if (q.has('pølse')) { const s = G.hotdogStands()[0]; G.player.x = s.x + 1.5; G.player.y = s.y; G.player.hp = 50; G.input.state = { interactP: true }; G.updateHotdogs(); console.log('PØLSE liv', G.player.hp, 'penge', G.money, 'vogne', G.hotdogStands().length); G.input.state = {}; G.cam.x = s.x; G.cam.y = s.y; }
