@@ -84,6 +84,12 @@ STB.Art = (function () {
     cargo: { name: 'Ladcykel', max: 15, acc: 7, turn: 2.6, len: 16 },
     el: { name: 'Elcykel', max: 24, acc: 18, turn: 3.3, len: 13 },
     police: { name: 'Politicykel', max: 23, acc: 13, turn: 3.6, len: 13 },
+    christiania: { name: 'Christiania-cykel', max: 14, acc: 6, turn: 2.2, len: 17 },
+    tandem: { name: 'Tandem', max: 20, acc: 8, turn: 1.9, len: 20 },
+    dame: { name: 'Damecykel', max: 16, acc: 9, turn: 3.4, len: 13 },
+    fixie: { name: 'Fixie', max: 24, acc: 10, turn: 3.2, len: 13 },
+    bycykel: { name: 'Lejecykel', max: 17, acc: 12, turn: 3.0, len: 13 },
+    mtb: { name: 'Mountainbike', max: 19, acc: 11, turn: 3.8, len: 13 },
   };
   function bike(type, col) {
     const t = BIKE_TYPES[type], L = t.len, c = mk(L + 2, 7), g = c.getContext('2d'), cy = 3, x0 = 1;
@@ -97,6 +103,12 @@ STB.Art = (function () {
     if (type === 'cargo') { R(g, x0 + L - 8, cy - 3, 6, 7, '#8a6a3a'); R(g, x0 + L - 7, cy - 2, 4, 5, '#a8844c'); }
     if (type === 'el') R(g, x0 + 5, cy - 1, 3, 3, '#3a3d44');
     if (type === 'police') { R(g, x0 + 3, cy, L - 6, 1, '#f0f0f0'); R(g, x0 + 4, cy - 1, 3, 3, '#1d3fb0'); R(g, x0 + 7, cy - 1, 2, 3, '#e6ff3a'); }
+    if (type === 'christiania') { R(g, x0 + L - 9, cy - 3, 8, 7, '#3a2a18'); R(g, x0 + L - 8, cy - 2, 6, 5, '#7a9a4a'); R(g, x0 + L - 7, cy - 1, 4, 3, '#94b85a'); }
+    if (type === 'tandem') { R(g, x0 + 8, cy - 1, 2, 1, '#2a2a2a'); R(g, x0 + 11, cy - 2, 1, 5, '#c8c8c8'); }
+    if (type === 'dame') { R(g, x0 + L - 3, cy - 1, 2, 3, '#c8a060'); R(g, x0 + 4, cy + 1, L - 8, 1, STB.shade(col, .8)); }
+    if (type === 'fixie') { R(g, x0 + 3, cy, L - 6, 1, col); R(g, x0 + L - 4, cy - 2, 1, 5, '#111'); }
+    if (type === 'bycykel') { R(g, x0 + 3, cy, L - 6, 1, '#d8dce0'); R(g, x0 + L - 5, cy - 1, 2, 2, '#1b2433'); R(g, x0 + 5, cy - 1, 2, 3, '#2a8f86'); }
+    if (type === 'mtb') { R(g, x0, cy - 1, 4, 4, '#111'); R(g, x0 + L - 4, cy - 1, 4, 4, '#111'); R(g, x0 + 4, cy - 1, 2, 1, '#e67e22'); }
     return c;
   }
   function rider(o) { // person der sidder på cykel (overlay), centreret som cyklen

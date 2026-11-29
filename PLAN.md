@@ -61,7 +61,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
 - **Skjulesteder:** cykelskure, carporte, under træer og i menneskemængder. Politiet mister sporet hurtigere.
 - **Flugtveje:** betal en "bøde" i kiosken, skift tøj eller tag toget. Det sidste findes allerede.
 
-### Fase 4 – Garage og cykler
+### Fase 4 – Garage og cykler ✅ (29. nov)
 - **Garage hos Lea**, der gemmes. Vælg cykel, når du går hjemmefra.
 - **Pynt:** lak, klokker, kurve, klistermærker og frynser.
 - **Opgraderinger:**

@@ -89,6 +89,7 @@
   // ---------- Udvidelser af spillet ----------
   const G = STB.Game.prototype;
   G.pullOff = function (txt) {
+    if (this.player.bike && this.player.bike.up && this.player.bike.up.alarm) { if (this.time - (this._alarmT || 0) > 2) { this._alarmT = this.time; this.bubble(this.player.x, this.player.y, 'BIIIP! Alarm! Hænderne væk!'); this.audio && this.audio.siren(); } return; }
     const p = this.player; if (p.mode !== 'bike') return;
     const b = p.bike; b.rider = null; p.bike = null; p.mode = 'foot'; p.stun = .7; p.vx = p.vy = 0;
     this.bubble(p.x, p.y, txt); this.audio && this.audio.thud();

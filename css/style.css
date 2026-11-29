@@ -54,3 +54,15 @@ button:hover, button:focus-visible { background: var(--pink); color: #000; outli
 .creditspanel h1 span { color: #ff8a6a; }
 .creditspanel .roll p { margin: 10px 0; font-size: 15px; }
 .creditspanel .roll b { color: var(--yellow); }
+#garage { z-index: 22; }
+.garagepanel { max-width: 860px; text-align: left; }
+.garagepanel h2 { text-align: center; }
+.garagegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; max-height: 62vh; overflow-y: auto; }
+.garagepanel h4 { color: var(--yellow); font-family: 'Press Start 2P', monospace; font-size: 11px; margin: 14px 0 8px; }
+.garagepanel button { min-width: 0; width: 100%; font-size: 10px; line-height: 1.7; padding: 8px 10px; margin: 0 0 6px; text-align: left; }
+.garagepanel button.slot.on { background: var(--pink); color: #000; }
+.garagepanel button.sell { background: #3a1c1c; }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 2px solid #000; vertical-align: middle; }
+.coll { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 13px; color: var(--muted); }
+.coll .got { color: #9fe0a0; }
+.own { font-size: 13px; color: #9fe0a0; margin: 0 0 6px; }

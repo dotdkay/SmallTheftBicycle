@@ -6,7 +6,7 @@
   const HAIR = ['#2a1a10', '#4a2a16', '#7a4a2a', '#c8a060', '#1a1a1a', '#8a8a8a', '#b04a20'];
   const SHIRT = ['#3f7fd9', '#f2c94c', '#9b51e0', '#27ae60', '#eb5757', '#2d3436', '#e0e0e0', '#16a085', '#d35400', '#6c5ce7', '#795548'];
   const BIKECOL = ['#20a060', '#c03030', '#f5d90a', '#3060c0', '#111111', '#e0e0e0', '#8a8a8a', '#e67e22', '#6a3d9a', '#2c3e50'];
-  const VALUE = { city: 150, racer: 600, bmx: 250, cargo: 800, el: 1200, police: 1500 };
+  const VALUE = { city: 150, racer: 600, bmx: 250, cargo: 800, el: 1200, police: 1500, christiania: 1400, tandem: 900, dame: 300, fixie: 700, bycykel: 400, mtb: 650 };
 
   const spriteCache = new Map();
   const cached = (key, fn) => { let s = spriteCache.get(key); if (!s) { s = fn(); spriteCache.set(key, s); } return s; };
@@ -22,7 +22,7 @@
     draw(r) { if (!this.rider) r.sprite(this.img, this.x, this.y, this.ang); }
   };
   STB.randomBikeType = function (rnd) {
-    const v = rnd; return v < .55 ? 'city' : v < .72 ? 'racer' : v < .82 ? 'bmx' : v < .9 ? 'el' : 'cargo';
+    const v = rnd; return v < .42 ? 'city' : v < .55 ? 'racer' : v < .63 ? 'bmx' : v < .71 ? 'el' : v < .76 ? 'cargo' : v < .81 ? 'dame' : v < .86 ? 'mtb' : v < .9 ? 'fixie' : v < .94 ? 'bycykel' : v < .975 ? 'christiania' : 'tandem';
   };
   STB.randomBikeCol = rnd => BIKECOL[Math.floor(rnd * BIKECOL.length)];
 

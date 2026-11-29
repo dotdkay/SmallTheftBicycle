@@ -58,6 +58,8 @@ Kæden sender Lea opgaver som sms (se dem igen på telefonen, T):
 
 **Sidejob** (kan tages igen og igen, i begge byer): Cykelbud (pakker på tid), Bestillingstyveri (en bestemt cykel i en bestemt farve), Gadeløb (checkpoints på tid), Pantjagt (flasker før tiden løber ud), Cykeltaxa (passagerer på ladcykel) og Politiflugt (hold dig fri i 75 sekunder med 3 stjerner).
 
+**Nyt (29. nov):** cykelkunst (hop, skrid, wheelie, 360, ramper, trappehop, stil-point), klap hunden, bip-tale, S-tog, busser, svaner og katte, fem låsetyper, betjente på cykel, skjulesteder, byen der husker tyverier (skilte, plakater, Hillerød Posten), døgnrytme og Leas garage med pynt, opgraderinger og cykelsamling (12 typer).
+
 Derudover: cyklister man kan hive af cyklen, vrede ejere, pølsevogne (liv), butikker (våben, cykler, ny frisure), Kvikk Lunsj gemt rundt omkring og radio på cyklen.
 
 ## Udvikling

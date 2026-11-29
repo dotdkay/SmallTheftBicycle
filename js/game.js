@@ -271,7 +271,7 @@ STB.Game = class {
       if (air) p.spin = (p.spin || 0) + inp.steer * 12 * dt; // A/D i luften: drej rundt
       else p.ang += inp.steer * turn * dt * Math.sign(speed || 1);
       // Vejgreb styrer kun, hvor hurtigt bevægelsen følger cyklens retning (skrid i regn), ikke farten
-      const grip = skid ? 1.4 : (rain > .3 ? 4 : 12) * (1 - rain * .2);
+      const grip = skid ? 1.4 : (rain > .3 ? 4 * (b.up && b.up.tires ? 2.2 : 1) : 12) * (1 - rain * .2);
       const tvx = Math.cos(p.ang) * speed, tvy = Math.sin(p.ang) * speed;
       const gk = air ? 0 : Math.min(1, grip * dt), nvx = p.vx + (tvx - p.vx) * gk, nvy = p.vy + (tvy - p.vy) * gk;
       const L = Math.hypot(nvx, nvy) || 1, mag = Math.abs(speed);
@@ -690,7 +690,7 @@ STB.Game = class {
       r.glow(x, y, 7 * STB.PPM, `rgba(255,240,190,${.38 * on})`);
       if (c.police) { const [px, py] = r.P(c.x, c.y); r.glow(px, py, 7 * STB.PPM, Math.floor(this.time * 4) % 2 ? `rgba(255,40,40,${.55 * on})` : `rgba(40,90,255,${.6 * on})`); }
     }
-    if (p.mode === 'bike') { const [x, y] = r.P(p.x + Math.cos(p.ang) * 4, p.y + Math.sin(p.ang) * 4); r.glow(x, y, 4 * STB.PPM, `rgba(255,250,220,${.4 * on})`); }
+    if (p.mode === 'bike') { const [x, y] = r.P(p.x + Math.cos(p.ang) * 4, p.y + Math.sin(p.ang) * 4); r.glow(x, y, (p.bike.up && p.bike.up.light ? 9 : 4) * STB.PPM, `rgba(255,250,220,${(p.bike.up && p.bike.up.light ? .6 : .4) * on})`); }
     const [px, py] = r.P(p.x, p.y); r.glow(px, py, 2.5 * STB.PPM, `rgba(255,120,200,${.18 * on})`);
     for (const m of this.markers) { const [x, y] = r.P(m.x, m.y); r.glow(x, y, 4 * STB.PPM, `rgba(255,230,120,${.35 * on})`); }
     this.combatLights(r, on);
