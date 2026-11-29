@@ -114,7 +114,7 @@ Lavet 29. november 2026 ud fra research på nettet (anmeldelser, retrospektiver 
 - **Figurer, der går igen:** Lyssky Lars, Pizzamanden, Dommeren, Hørsholm-Henrik og den gamle dame med den røde damecykel.
 - **Del 4 af historien:** bandekrigen mellem de tre bander, hvor Lea vælger side. Flere udgange.
 
-### Fase 9 – Årstider og begivenheder
+### Fase 9 – Årstider og begivenheder ✅ (29. nov)
 - **Vinter:** sne på tage og veje, glatte veje, julelys i gågaden og nisser.
 - **Begivenheder:** torvedag, Slotsfest og cykelløb med masser af cykler.
 - **Nytårsaften:** fyrværkeri over Slottet og kaos i gaderne.

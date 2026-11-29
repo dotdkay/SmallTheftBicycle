@@ -271,7 +271,7 @@ STB.Game = class {
       if (air) p.spin = (p.spin || 0) + inp.steer * 12 * dt; // A/D i luften: drej rundt
       else p.ang += inp.steer * turn * dt * Math.sign(speed || 1);
       // Vejgreb styrer kun, hvor hurtigt bevægelsen følger cyklens retning (skrid i regn), ikke farten
-      const grip = skid ? 1.4 : (rain > .3 ? 4 * (b.up && b.up.tires ? 2.2 : 1) : 12) * (1 - rain * .2);
+      const grip = skid ? 1.4 : (rain > .3 ? 4 * (b.up && b.up.tires ? 2.2 : 1) : this.env.ice ? 6 * (b.up && b.up.tires ? 1.8 : 1) : 12) * (1 - rain * .2);
       const tvx = Math.cos(p.ang) * speed, tvy = Math.sin(p.ang) * speed;
       const gk = air ? 0 : Math.min(1, grip * dt), nvx = p.vx + (tvx - p.vx) * gk, nvy = p.vy + (tvy - p.vy) * gk;
       const L = Math.hypot(nvx, nvy) || 1, mag = Math.abs(speed);

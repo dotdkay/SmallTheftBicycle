@@ -110,6 +110,7 @@
         if (v === 'kort') G.bigMap = true;
         if (v === 'tlf') { G.ui.toggle('phone'); G.ui.tab = 'bander'; G.ui.renderPhone(); }
       }
+      if (q.get('fest')) { if (q.get('dag')) G.day = +q.get('dag'); if (q.get('kl')) G.clock = +q.get('kl'); const F = G.festSpots(), at = F[q.get('fest')] || F.torv; G.player.x = G.world.freeSpot(at.x + 3, at.y + 5, .4)[0]; G.player.y = at.y + 5; G.cam.x = at.x; G.cam.y = at.y; G.lead = { x: 0, y: 0 }; G.ui.toggle(null); for (let i = 0; i < 30 * 3; i++) { G.time += 1 / 30; G.update(1 / 30, { mx: 0, my: 0, steer: 0, throttle: 0, brake: 0 }); } console.log('FEST', G.eventNow(), 'raketter', (G.rockets || []).length, 'årstid', G.season()); }
       if (q.get('stjerne')) { const s = G.artStars()[+q.get('stjerne')]; G.player.x = G.world.freeSpot(s.x - 4, s.y + 3, .4)[0]; G.player.y = s.y + 3; G.cam.x = s.x; G.cam.y = s.y; G.lead = { x: 0, y: 0 }; }
       if (q.has('anholdt')) { G.money = 400; G.busted(); }
       if (q.has('pølse')) { const s = G.hotdogStands()[0]; G.player.x = s.x + 1.5; G.player.y = s.y; G.player.hp = 50; G.input.state = { interactP: true }; G.updateHotdogs(); console.log('PØLSE liv', G.player.hp, 'penge', G.money, 'vogne', G.hotdogStands().length); G.input.state = {}; G.cam.x = s.x; G.cam.y = s.y; }
